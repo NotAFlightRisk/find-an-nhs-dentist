@@ -1,0 +1,8 @@
+.svelte-kit
+.data
+build
+package-lock.json
+iains-notes
+static/search
+/data
+/pipeline

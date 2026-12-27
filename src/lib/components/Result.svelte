@@ -1,0 +1,144 @@
+<script lang="ts">
+  import { month as monthName, number, percent } from '../format.ts';
+  import { SHORT } from '../reasons.ts';
+  import { RISING, type Found, type Sort } from '../search.ts';
+  import Under2s from './Under2s.svelte';
+
+  type Props = {
+    practice: Found;
+    sort: Sort;
+    month: string;
+    sixAgo: string;
+    released: string;
+    /** Its number in the "Ring these first" list, or 0 anywhere else */
+    place: number;
+  };
+  let { practice, sort, month, sixAgo, released, place }: Props = $props();
+  const { code, name, address, page, miles, adults, change, reason, count, under2s } =
+    $derived(practice);
+</script>
+
+<li class={{ numbered: place }}>
+  {#if place}<span class="place" aria-hidden="true">{place}</span>{/if}
+  <div class="who">
+    <p class="miles">
+      {miles < 0.1 ? 'Less than 0.1 miles away' : `${miles.toFixed(1)} miles away`}
+    </p>
+    <h4>
+      <a href="/practice/{code}">{name}<span class="visually-hidden">, patient counts</span></a>
+    </h4>
+    <p>{address}</p>
+  </div>
+  <div class="figures">
+    {#if sort === 'under2s'}
+      <p><Under2s seen={under2s} date={released} /></p>
+    {:else}
+      {#if change !== null && !reason && change >= RISING}
+        <p>
+          <b class="label">Adult patient count up {percent(change)}%</b> since {monthName(sixAgo)}
+        </p>
+      {/if}
+      {#if adults}
+        <p>
+          {number(adults)} adults seen in the 24 months ending {monthName(month)}{#if count}, across
+            {count} locations{/if}
+        </p>
+      {/if}
+      {#if reason}
+        <p class="reason">{SHORT[reason]}</p>
+      {:else if change !== null && Math.abs(change) < 0.005}
+        <p>About the same since {monthName(sixAgo)}</p>
+      {:else if change !== null && change < RISING}
+        <p>{change > 0 ? 'Up' : 'Down'} {percent(change)}% since {monthName(sixAgo)}</p>
+      {/if}
+    {/if}
+  </div>
+  <a class="button" href={page}>
+    NHS page and phone number<span class="visually-hidden"> for {name}</span>
+  </a>
+</li>
+
+<style>
+  li {
+    display: grid;
+    gap: var(--space-3) var(--space-5);
+    padding: var(--space-5) 0;
+    border-top: 2px solid var(--row-rule, var(--rule));
+  }
+
+  .numbered {
+    grid-template-columns: auto minmax(0, 1fr);
+
+    .figures,
+    .button {
+      grid-column: 2;
+    }
+  }
+
+  .place {
+    min-width: 0.7em;
+    font-size: var(--step-4);
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .miles {
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  h4 {
+    margin-block: var(--space-1);
+    font-size: var(--step-2);
+    font-weight: 800;
+
+    a {
+      text-decoration-color: var(--paste);
+      text-decoration-thickness: 3px;
+
+      &:hover {
+        text-decoration-color: currentColor;
+      }
+    }
+  }
+
+  .figures {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--space-2);
+  }
+
+  .label {
+    display: inline-block;
+    margin-right: var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    background: var(--label, var(--panel));
+    border-radius: 99rem;
+    font-weight: 700;
+  }
+
+  .reason {
+    font-weight: 600;
+  }
+
+  @media (min-width: 56rem) {
+    li {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
+      align-items: center;
+    }
+
+    .numbered {
+      grid-template-columns: auto minmax(0, 1.15fr) minmax(0, 1fr) auto;
+
+      .figures,
+      .button {
+        grid-column: auto;
+      }
+    }
+
+    .button {
+      max-width: 13rem;
+    }
+  }
+</style>
