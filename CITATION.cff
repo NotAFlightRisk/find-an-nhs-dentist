@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: If you use these figures, please cite them as below, along with NHSBSA.
+type: dataset
+title: Find an NHS Dentist
+abstract: >-
+  Published NHS patient counts for every general dental practice in England,
+  matched from NHSBSA's contract files to the practices they belong to.
+authors:
+  - name: NotAFlightRisk
+url: https://dentist.peng.ly
+repository-code: https://github.com/NotAFlightRisk/find-an-nhs-dentist
+license: MIT
+keywords:
+  - nhs
+  - dentists
+  - dentistry
+  - england
+  - open-data
