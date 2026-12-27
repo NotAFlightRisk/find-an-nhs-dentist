@@ -1,0 +1,8 @@
+# Contracts that cover several practices, but never move between them in NHSBSA's files
+'7320520003':
+  practices: [V007075, V012602, V010298]
+  evidence: >-
+    One count of about 25,000 adults, all under 298A-C Foleshill Road in Coventry (V007075).
+    The same partners' contracts for Tile Hill (7320520005) and Stoke Aldermoor (7320520007)
+    have each been switched to V007075 and back in NHSBSA's official release since 2023.
+  checked: 2026-12-27
