@@ -1,0 +1,20 @@
+name: 🔢 Wrong Figure
+description: A practice or council page doesn't look right
+title: "[Figure]: "
+labels: ["data"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Which page is it on?
+      placeholder: https://dentist.peng.ly/practice/V006244
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong with it?
+      description: If you know what it should be, say how you know. We'll check it against NHSBSA's file.
+    validations:
+      required: true
