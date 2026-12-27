@@ -1,0 +1,113 @@
+name: 🦷 Data
+
+on:
+  schedule:
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+    inputs:
+      accept:
+        description: Take a replaced file that moves over 1% of adults
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: 🦷 Anything new from NHSBSA
+    if: github.repository_owner == 'NotAFlightRisk'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+      issues: write
+    env:
+      HAS_BOT: ${{ secrets.BOT_PRIVATE_KEY != '' }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: bot
+        if: env.HAS_BOT == 'true'
+        with:
+          client-id: Iv23liPIG7E12UlaQMaD
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+
+      - name: Import anything new, and check it
+        id: import
+        shell: bash
+        working-directory: pipeline
+        env:
+          ACCEPT: ${{ inputs.accept && '--accept-reissues' || '' }}
+        run: |
+          {
+            uv run --no-dev -m dentists update ${ACCEPT:+"$ACCEPT"}
+            if [ -n "$(git status --porcelain ../data)" ]; then
+              uv run --no-dev -m dentists build
+              echo "new=true" >> "$GITHUB_OUTPUT"
+            fi
+          } 2>&1 | tee "$RUNNER_TEMP/import.log"
+
+      - name: Commit it, which sets off a deploy
+        if: steps.import.outputs.new == 'true' && env.HAS_BOT == 'true'
+        env:
+          TOKEN: ${{ steps.bot.outputs.token }}
+        run: |
+          month=$(find data/monthly -name '*.csv' | sort | tail -n1 | xargs basename -s .csv)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git commit -m "chore(data): NHSBSA figures to ${month:0:4}-${month:4}"
+          remote="https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git"
+          git pull --rebase "$remote" main
+          git push "$remote" HEAD:main
+
+      - name: Release the CSV
+        if: steps.import.outputs.new == 'true' && env.HAS_BOT == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run tag.yml -f bump=minor
+
+      - name: Open an issue if somebody needs to look
+        if: failure() || steps.import.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token || github.token }}
+          STATUS: ${{ job.status }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$STATUS" = failure ]; then
+            title="The data update has stopped"
+            detail="[The last run]($RUN) didn't finish, so the site's still on the figures it had. It said:"
+            log=$(tail -n 15 "$RUNNER_TEMP/import.log" || echo "Nothing, it never got as far as the import")
+          elif jq -e '.top - .nearest < 10' data/backtest.json > /dev/null; then
+            title="The top three aren't beating the nearest three"
+            detail="The gap's under 10 points, so \`Ring these first\` has come off the results until it's back."
+            log=$(jq '{top, nearest, first, last, searches}' data/backtest.json)
+          else
+            exit 0
+          fi
+          open=$(gh issue list --state open --json title -q '.[].title' --limit 200)
+          grep -qxF "$title" <<< "$open" && exit 0
+          { echo "$detail"; echo; sed 's/^/    /' <<< "$log"; } > "$RUNNER_TEMP/issue.md"
+          gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"
+
+      - name: Sum it up
+        if: always()
+        run: |
+          {
+            echo '```'
+            cat "$RUNNER_TEMP/import.log" || echo "It never got as far as the import"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
