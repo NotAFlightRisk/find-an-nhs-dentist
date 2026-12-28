@@ -1,3 +1,17 @@
+@font-face {
+  font-family: 'Stand-in';
+  font-weight: 200 500;
+  src: local('Arial'), local('Liberation Sans'), local('Roboto-Regular');
+  size-adjust: 99%;
+}
+
+@font-face {
+  font-family: 'Stand-in';
+  font-weight: 600 800;
+  src: local('Arial'), local('Liberation Sans'), local('Roboto-Regular');
+  size-adjust: 108%;
+}
+
 :root {
   color-scheme: light;
 
@@ -23,7 +37,7 @@
     var(--panel) calc(200% / 3)
   );
 
-  --font: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font: 'Atkinson Hyperlegible Next Variable', 'Stand-in', system-ui, sans-serif;
 
   --step--1: 0.9375rem;
   --step-0: 1.0625rem;
