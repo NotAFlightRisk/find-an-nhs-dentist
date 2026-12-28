@@ -76,7 +76,11 @@ Ours goes out through the 🚀 Deploy workflow on every push to `main`.
 
 ### Option 2: From a release
 
-Each [release](https://github.com/NotAFlightRisk/find-an-nhs-dentist/releases) has the built site as `site.zip`. Unzip it onto any static host.
+Each [release](https://github.com/NotAFlightRisk/find-an-nhs-dentist/releases) has the built site as `site.zip`. Unzip it onto a static host that'll serve `about.html` when somebody asks for `/about`. For nginx, that's:
+
+```nginx
+try_files $uri $uri.html $uri/index.html =404;
+```
 
 ### Option 3: From source
 
