@@ -31,7 +31,7 @@
 
   .paste,
   .stripe {
-    stroke: var(--paste);
+    stroke: var(--accent);
     stroke-width: 34;
     stroke-linecap: round;
   }

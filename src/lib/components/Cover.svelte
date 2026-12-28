@@ -31,7 +31,7 @@
 
   @media (min-width: 56rem) {
     .cover {
-      background: var(--leaflet);
+      background: var(--cover);
       overflow: clip;
     }
 

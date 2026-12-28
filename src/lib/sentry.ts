@@ -14,6 +14,7 @@ export function start(dsn: string) {
     beforeSend(event) {
       delete event.extra;
       event.message &&= withoutPostcodes(event.message);
+      delete event.request?.headers?.Referer;
       if (event.request?.url) event.request.url = withoutSearch(event.request.url);
       for (const exception of event.exception?.values ?? []) {
         exception.value &&= withoutPostcodes(exception.value);

@@ -171,7 +171,10 @@
         for postcode locations and council areas.
       </li>
     </ul>
-    <p>AI helped analyse the data and write this site. NHSBSA hasn't reviewed the analysis.</p>
+    <p>
+      AI helped analyse the data and write this site. NHSBSA hasn't reviewed or approved the
+      analysis.
+    </p>
   </section>
 </article>
 

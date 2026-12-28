@@ -1,8 +1,4 @@
-"""Which practice each contract belongs to, and which practices can be ranked.
-
-The live site and the backtest both come through here. The backtest just passes an earlier
-month, and the practice codes that were out at the time.
-"""
+"""Which practice each contract belongs to, and which practices can be ranked."""
 
 import duckdb
 

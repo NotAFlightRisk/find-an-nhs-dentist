@@ -1,7 +1,6 @@
-import { withoutSearch } from './outgoing.ts';
+import { clean } from './outgoing.ts';
 
-type Payload = { u: string };
-type Options = { endpoint: string; transformRequest: (payload: Payload) => Payload };
+type Options = { endpoint: string; transformRequest: typeof clean };
 
 declare global {
   interface Window {
@@ -15,7 +14,7 @@ export function loadPlausible(src: string = import.meta.env.PUBLIC_PLAUSIBLE_SCR
   script.onload = () =>
     window.plausible.init({
       endpoint: new URL('/api/event', src).href,
-      transformRequest: (payload) => ({ ...payload, u: withoutSearch(payload.u) })
+      transformRequest: clean
     });
   document.head.append(script);
 }

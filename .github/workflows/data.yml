@@ -61,9 +61,9 @@ jobs:
           } 2>&1 | tee "$RUNNER_TEMP/import.log"
 
       - name: Commit it, which sets off a deploy
-        if: steps.import.outputs.new == 'true' && env.HAS_BOT == 'true'
+        if: steps.import.outputs.new == 'true'
         env:
-          TOKEN: ${{ steps.bot.outputs.token }}
+          TOKEN: ${{ steps.bot.outputs.token || github.token }}
         run: |
           month=$(find data/monthly -name '*.csv' | sort | tail -n1 | xargs basename -s .csv)
           git config user.name "github-actions[bot]"
@@ -75,7 +75,7 @@ jobs:
           git push "$remote" HEAD:main
 
       - name: Release the CSV
-        if: steps.import.outputs.new == 'true' && env.HAS_BOT == 'true'
+        if: steps.import.outputs.new == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run tag.yml -f bump=minor

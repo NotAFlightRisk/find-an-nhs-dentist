@@ -44,10 +44,11 @@
         </p>
       {:else if change !== null}
         <p class="lead">
+          Adult count
           {#if Math.abs(change) < 0.005}
-            About the same
+            about the same
           {:else}
-            {change > 0 ? 'Up' : 'Down'} {percent(change)}%
+            {change > 0 ? 'up' : 'down'} {percent(change)}%
           {/if}
           since {monthName(sixAgo)}
         </p>
@@ -105,7 +106,7 @@
     font-weight: 800;
 
     a {
-      text-decoration-color: var(--paste);
+      text-decoration-color: var(--accent);
       text-decoration-thickness: 3px;
 
       &:hover {

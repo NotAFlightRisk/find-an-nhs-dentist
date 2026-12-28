@@ -1,8 +1,9 @@
 import csv
+from datetime import date
 
 import pytest
 
-from dentists import checks
+from dentists import checks, update
 from dentists.paths import DATA, MONTHLY
 from dentists.update import month_before, tidy
 
@@ -72,6 +73,21 @@ def test_stops_when_a_column_goes_missing(tmp_path):
 def test_stops_at_the_wrong_month(tmp_path):
     with pytest.raises(checks.Failed, match="202608"):
         tidied(tmp_path, {**ROW, "YEAR_MONTH": "202608"})
+
+
+def test_two_months_at_once_both_get_checked(tmp_path, monkeypatch):
+    files = {f"{update.MONTH_FILE}{month}": {"hash": month} for month in ("202608", "202609")}
+
+    def download(file):
+        row = {**ROW, "YEAR_MONTH": file["hash"], "ADULT_24M_COUNT": "9000"}
+        return "\n".join([",".join(row), ",".join(row.values())]).encode()
+
+    monkeypatch.setattr(update, "MONTHLY", tmp_path)
+    monkeypatch.setattr(update.sources, "files", lambda *_: files)
+    monkeypatch.setattr(update.sources, "download", download)
+    (tmp_path / "202607.csv").write_text("contract,adults\n0012340001,1000\n")
+    with pytest.raises(checks.Failed, match="202608 file has 9,000 adults"):
+        update.update_months(False, {f"{update.MONTH_FILE}202607": "july"}, date(2026, 12, 15))
 
 
 def test_january_comes_after_december():

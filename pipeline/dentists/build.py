@@ -245,6 +245,7 @@ def build() -> None:
         }
         for row in place
     }
+    checks.councils(sum(r["council"] not in councils for r in practices))
     by_council: dict[str, list] = {}
     for r in practices:
         if r["reason"] != "gone" and r["council"] in councils:

@@ -1,10 +1,24 @@
+@font-face {
+  font-family: 'Stand-in';
+  font-weight: 200 500;
+  src: local('Arial'), local('Liberation Sans'), local('Roboto-Regular');
+  size-adjust: 99%;
+}
+
+@font-face {
+  font-family: 'Stand-in';
+  font-weight: 600 800;
+  src: local('Arial'), local('Liberation Sans'), local('Roboto-Regular');
+  size-adjust: 108%;
+}
+
 :root {
   color-scheme: light;
 
   --surface: #fff;
   --surface-sunk: #eef8f3;
   --panel: #a9e6cb;
-  --panel-fold: #9fdfc2;
+  --panel-shade: #9fdfc2;
   --panel-rule: #86cdae;
   --text: #0d3328;
   --text-muted: #46635a;
@@ -13,17 +27,17 @@
   --action: #0d5c46;
   --action-hover: #0a4635;
   --on-action: #fff;
-  --paste: #37b98a;
+  --accent: #37b98a;
 
   /* Three panels, like the thing in the waiting room */
-  --leaflet: linear-gradient(
+  --cover: linear-gradient(
     90deg,
     var(--panel) calc(100% / 3),
-    var(--panel-fold) calc(100% / 3) calc(200% / 3),
+    var(--panel-shade) calc(100% / 3) calc(200% / 3),
     var(--panel) calc(200% / 3)
   );
 
-  --font: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font: 'Atkinson Hyperlegible Next Variable', 'Stand-in', system-ui, sans-serif;
 
   --step--1: 0.9375rem;
   --step-0: 1.0625rem;
@@ -60,7 +74,7 @@ html {
   color: var(--text);
   background: var(--surface);
   accent-color: var(--action);
-  scrollbar-color: var(--paste) var(--surface-sunk);
+  scrollbar-color: var(--accent) var(--surface-sunk);
   -webkit-text-size-adjust: 100%;
 }
 

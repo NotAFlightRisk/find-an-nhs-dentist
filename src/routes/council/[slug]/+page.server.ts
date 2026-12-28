@@ -14,7 +14,7 @@ export function load({ params }) {
     .filter(({ reason }) => reason !== 'hidden')
     .map(({ code, name, adults, adultsThen, change, sharedWith }) => {
       const moved = change === null ? 0 : adults! - adultsThen!;
-      return { code, name, adults, change, moved, combined: sharedWith.length > 0 };
+      return { code, name, adults, change, moved, locations: sharedWith.length + 1 };
     })
     .sort((one, other) => one.name.localeCompare(other.name, 'en-GB', { numeric: true }));
   const biggest = rows.toSorted((one, other) => other.moved - one.moved);
