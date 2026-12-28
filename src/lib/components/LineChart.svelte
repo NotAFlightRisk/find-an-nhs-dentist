@@ -136,7 +136,7 @@
     position: absolute;
     width: 0.9rem;
     height: 0.9rem;
-    background: var(--paste);
+    background: var(--accent);
     border: 2.5px solid var(--text);
     border-radius: 50%;
     translate: -50% -50%;

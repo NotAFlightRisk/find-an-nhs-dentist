@@ -80,13 +80,13 @@
           </tr>
         </thead>
         <tbody>
-          {#each rows as { code, name, adults, change, combined } (code)}
+          {#each rows as { code, name, adults, change, locations } (code)}
             <tr>
               <th scope="row"><a href="/practice/{code}">{name}</a></th>
               <td>{number(adults!)}</td>
               <td>
-                {#if combined}
-                  Combined count
+                {#if locations > 1}
+                  Covers {locations} locations
                 {:else if change === null}
                   No figure
                 {:else if percent(change) === '0'}

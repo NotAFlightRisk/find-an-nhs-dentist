@@ -117,6 +117,7 @@ def update_months(accept_reissues: bool, known: dict, today: date) -> dict:
     """Fetch any month that's new or has changed, and log the ones that were changed on us."""
     files = sources.files("english-contractor-monthly-general-dental-activity", MONTH_FILE)
     files = {name: files[name] for name in sorted(files) if name >= MONTH_FILE + FIRST_MONTH}
+    newest = max((name for name in known if name.startswith(MONTH_FILE)), default=max(files))
     log = DATA / "reissues.csv"
     reissues = list(csv.DictReader(log.open())) if log.exists() else []
 
@@ -129,7 +130,7 @@ def update_months(accept_reissues: bool, known: dict, today: date) -> dict:
             raw.write_text(sources.download(file).decode(errors="replace"))
             tidy(raw, tidied)
             before = MONTHLY / f"{month_before(month)}.csv"
-            checks.month(tidied, before if name == max(files) else None)
+            checks.month(tidied, before if name >= newest else None)
             if name in known:
                 moved = checks.reissue(new, tidied, accept_reissues)
                 named = f"{month[:4]}-{month[4:]}"
@@ -147,7 +148,7 @@ def update_official(known: dict) -> dict:
     """The yearly release: who runs which practice, under-2s, and totals to check ours against."""
     files = sources.files("dental-official-statistics", "SDC_")
     contracts, councils = (
-        next(file for name, file in files.items() if name.startswith(prefix))
+        files[max(name for name in files if name.startswith(prefix))]
         for prefix in (CONTRACTS_FILE, COUNCILS_FILE)
     )
     hashes = {file["name"]: file["hash"] for file in (contracts, councils)}

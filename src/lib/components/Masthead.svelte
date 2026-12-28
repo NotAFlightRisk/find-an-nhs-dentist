@@ -35,7 +35,7 @@
     background: var(--panel);
 
     @media (min-width: 56rem) {
-      background: var(--leaflet);
+      background: var(--cover);
     }
   }
 
@@ -82,7 +82,7 @@
         position: absolute;
         inset: auto 0 0;
         height: 0.5rem;
-        background: var(--paste);
+        background: var(--accent);
         border: 2px solid var(--text);
         border-radius: 99rem;
       }

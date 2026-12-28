@@ -72,6 +72,11 @@ def adds_up(parts: dict[str, int], total: int) -> None:
     )
 
 
+def councils(without: int) -> None:
+    """A brand new council is in Code-Point Open months before it's in the yearly release."""
+    need(without <= 10, f"{without} practices are in a council the yearly release doesn't have")
+
+
 def national(con: duckdb.DuckDBPyConnection) -> dict[str, list[int]]:
     """Every contract in the yearly release, added up, beside the total NHSBSA gives."""
     totals = {}
@@ -89,10 +94,7 @@ def national(con: duckdb.DuckDBPyConnection) -> dict[str, list[int]]:
 
 
 def official(con: duckdb.DuckDBPyConnection, released: str) -> dict:
-    """The monthly file against the yearly release, for the last month that's in both.
-
-    NHSBSA's council figures go by where each contract was at the end of the last tax year.
-    """
+    """The last month in both files, with contracts where they were at the end of the tax year."""
     march = f"{int(released[:4]) - (released[5:7] < '03')}-03-01"
     con.execute(
         """
