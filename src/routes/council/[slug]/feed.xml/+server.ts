@@ -4,6 +4,7 @@ import { councils } from '#lib/server/data.ts';
 import { SITE } from '#lib/site.ts';
 import { xml } from '#lib/xml.ts';
 
+export const prerender = true;
 export const entries = () => councils.map(({ slug }) => ({ slug }));
 
 export function GET({ params }) {
