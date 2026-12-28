@@ -10,14 +10,14 @@ Have a look at the [README](./README.md), and the [about page](https://dentist.p
 
 ## Where to ask
 
-| I want to... | Go here |
-| ------------ | ------- |
-| Ask a question or share an idea | [Discussions](https://github.com/NotAFlightRisk/find-an-nhs-dentist/discussions) |
-| Say a figure looks wrong | [Wrong figure](https://github.com/NotAFlightRisk/find-an-nhs-dentist/issues/new?template=wrong_figure.yml) |
-| Report a bug | [Bug report](https://github.com/NotAFlightRisk/find-an-nhs-dentist/issues/new?template=bug_report.yml) |
-| Request a feature | [Feature request](https://github.com/NotAFlightRisk/find-an-nhs-dentist/issues/new?template=feature_request.yml) |
-| Report a vulnerability | [Security policy](./SECURITY.md) - **not** a public issue |
-| Contribute a change | [Contributing guide](./CONTRIBUTING.md) |
+| I want to...                    | Go here                                                                                                          |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Ask a question or share an idea | [Discussions](https://github.com/NotAFlightRisk/find-an-nhs-dentist/discussions)                                 |
+| Say a figure looks wrong        | [Wrong figure](https://github.com/NotAFlightRisk/find-an-nhs-dentist/issues/new?template=wrong_figure.yml)       |
+| Report a bug                    | [Bug report](https://github.com/NotAFlightRisk/find-an-nhs-dentist/issues/new?template=bug_report.yml)           |
+| Request a feature               | [Feature request](https://github.com/NotAFlightRisk/find-an-nhs-dentist/issues/new?template=feature_request.yml) |
+| Report a vulnerability          | [Security policy](./SECURITY.md) - **not** a public issue                                                        |
+| Contribute a change             | [Contributing guide](./CONTRIBUTING.md)                                                                          |
 
 ---
 
