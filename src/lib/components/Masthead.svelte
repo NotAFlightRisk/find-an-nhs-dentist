@@ -75,9 +75,17 @@
     gap: clamp(var(--space-3), 2vw, var(--space-5));
 
     [aria-current] {
-      text-decoration: underline;
-      text-decoration-thickness: 3px;
-      text-underline-offset: 0.35em;
+      position: relative;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0;
+        height: 0.5rem;
+        background: var(--paste);
+        border: 2px solid var(--text);
+        border-radius: 99rem;
+      }
     }
   }
 

@@ -16,6 +16,8 @@
 
 <style>
   main {
+    flex: 1;
+
     &:focus {
       outline: none;
     }

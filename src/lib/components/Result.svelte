@@ -21,24 +21,35 @@
 <li class={{ numbered: place }}>
   {#if place}<span class="place" aria-hidden="true">{place}</span>{/if}
   <div class="who">
-    <p class="miles">
-      {miles < 0.1 ? 'Less than 0.1 miles away' : `${miles.toFixed(1)} miles away`}
-    </p>
     <h4>
       <a href="/practice/{code}">
         {unbroken(name)}<span class="visually-hidden">, patient counts</span>
       </a>
     </h4>
     <p>{address}</p>
+    <p class="miles">
+      {miles < 0.1 ? 'Less than 0.1 miles away' : `${miles.toFixed(1)} miles away`}
+    </p>
   </div>
   <div class="figures">
     {#if sort === 'under2s'}
       <p><Under2s seen={under2s} date={released} /></p>
     {:else}
-      {#if change !== null && !reason && change >= RISING}
+      {#if reason}
+        <p class="lead">{SHORT[reason]}</p>
+      {:else if change !== null && change >= RISING}
         <p>
           <b class="label">Adult patient count up {percent(change)}%</b>
           <span class="since">since {monthName(sixAgo)}</span>
+        </p>
+      {:else if change !== null}
+        <p class="lead">
+          {#if Math.abs(change) < 0.005}
+            About the same
+          {:else}
+            {change > 0 ? 'Up' : 'Down'} {percent(change)}%
+          {/if}
+          since {monthName(sixAgo)}
         </p>
       {/if}
       {#if adults}
@@ -46,13 +57,6 @@
           {number(adults)} adults seen in the 24 months ending {monthName(month)}{#if count}, across
             {count} locations{/if}
         </p>
-      {/if}
-      {#if reason}
-        <p class="reason">{SHORT[reason]}</p>
-      {:else if change !== null && Math.abs(change) < 0.005}
-        <p>About the same since {monthName(sixAgo)}</p>
-      {:else if change !== null && change < RISING}
-        <p>{change > 0 ? 'Up' : 'Down'} {percent(change)}% since {monthName(sixAgo)}</p>
       {/if}
     {/if}
   </div>
@@ -71,18 +75,23 @@
 
   .numbered {
     grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-4);
 
-    .figures,
-    .button {
+    .figures {
       grid-column: 2;
+    }
+
+    .button {
+      grid-column: 1 / -1;
     }
   }
 
   .place {
     min-width: 0.7em;
-    font-size: var(--step-4);
+    margin-block: var(--space-1);
+    font-size: var(--step-2);
     font-weight: 800;
-    line-height: 1;
+    line-height: 1.1;
   }
 
   .miles {
@@ -125,14 +134,14 @@
     white-space: nowrap;
   }
 
-  .reason {
+  .lead {
     font-weight: 600;
   }
 
   @media (min-width: 56rem) {
     li {
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
-      align-items: center;
+      align-items: start;
     }
 
     .numbered {
@@ -145,6 +154,7 @@
     }
 
     .button {
+      align-self: center;
       max-width: 13rem;
     }
   }

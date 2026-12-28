@@ -38,7 +38,9 @@
       <h2>{letter}</h2>
       <ul>
         {#each councils as { name, slug, count } (slug)}
-          <li><a href="/council/{slug}">{name}</a> <span>{many(count, 'practice')}</span></li>
+          <li>
+            <a href="/council/{slug}"><b>{name}</b> <span>{many(count, 'practice')}</span></a>
+          </li>
         {/each}
       </ul>
     </section>
@@ -83,13 +85,21 @@
   }
 
   a {
-    display: inline-block;
-    padding-block: var(--space-2);
-    font-weight: 700;
+    display: block;
+    padding-block: var(--space-3);
+    text-decoration: none;
+
+    &:hover b {
+      text-decoration-thickness: 3px;
+    }
+  }
+
+  b {
+    text-decoration: underline 1px;
   }
 
   span {
-    white-space: nowrap;
+    display: inline-block;
     color: var(--text-muted);
     font-size: var(--step--1);
   }

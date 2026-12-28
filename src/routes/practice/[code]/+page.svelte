@@ -23,7 +23,8 @@
       }))
       .reverse()
   );
-  const last = $derived(rows.find((row) => row.adults !== null));
+  const lastAdults = $derived(rows.find((row) => row.adults !== null));
+  const lastChildren = $derived(rows.find((row) => row.children !== null));
 </script>
 
 <Meta
@@ -64,13 +65,14 @@
     </section>
   {/if}
 
-  {#if last && reason !== 'hidden'}
+  {#if lastAdults && reason !== 'hidden'}
     <div class="counts">
       <section>
         <h2>Adults</h2>
         {#if adults === null}
           <p class="figure">
-            The last count was {number(last.adults!)} adults in the 24 months ending {last.when}.
+            The last count was {number(lastAdults.adults!)} adults in the 24 months ending
+            {lastAdults.when}.
           </p>
         {:else}
           <p class="figure">
@@ -80,7 +82,7 @@
         {/if}
         {#if change !== null && adults !== null && adultsThen !== null}
           <p>
-            {#if Math.abs(change) < 0.0005}
+            {#if percent(change) === '0'}
               The rolling adult count was about the same, {number(adultsThen)} in {then} and
               {number(adults)} in {now}.
             {:else}
@@ -103,6 +105,11 @@
             <p class="figure">
               <strong>{number(children)} children</strong> seen in the 12 months ending {now}{#if others.length},
                 across {everywhere}{/if}.
+            </p>
+          {:else if lastChildren}
+            <p class="figure">
+              The last count was {number(lastChildren.children!)} children in the 12 months ending
+              {lastChildren.when}.
             </p>
           {/if}
           <LineChart
