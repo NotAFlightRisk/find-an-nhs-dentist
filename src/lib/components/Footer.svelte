@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { EMAIL, REPO } from '../site.ts';
+  import { COPYRIGHT, EMAIL, REPO } from '../site.ts';
 
   const OGL = 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/';
   const year = new Date().getFullYear();
@@ -17,7 +17,7 @@
       <li><a href={REPO}>View the source code</a></li>
     </ul>
     <p class="credit">
-      NHSBSA Copyright 2023-2026. These figures are NHSBSA's under the
+      {COPYRIGHT}. These figures are NHSBSA's under the
       <a href={OGL}>Open Government Licence v3.0</a>. Contains OS data © Crown copyright and
       database right {year}. Contains Royal Mail data © Royal Mail copyright and database right {year}.
       Contains National Statistics data © Crown copyright and database right {year}.

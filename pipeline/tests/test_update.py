@@ -7,6 +7,7 @@ from dentists import checks, update
 from dentists.paths import DATA, MONTHLY
 from dentists.update import month_before, tidy
 
+NOTES = {"notes": 'You must include "NHSBSA Copyright 2023-2026"'}
 ROW = {
     "YEAR_MONTH": "202609",
     "CONTRACT_NUMBER": "0012340001",
@@ -83,6 +84,7 @@ def test_two_months_at_once_both_get_checked(tmp_path, monkeypatch):
         return "\n".join([",".join(row), ",".join(row.values())]).encode()
 
     monkeypatch.setattr(update, "MONTHLY", tmp_path)
+    monkeypatch.setattr(update.sources, "dataset", lambda _: NOTES)
     monkeypatch.setattr(update.sources, "files", lambda *_: files)
     monkeypatch.setattr(update.sources, "download", download)
     (tmp_path / "202607.csv").write_text("contract,adults\n0012340001,1000\n")
@@ -91,7 +93,7 @@ def test_two_months_at_once_both_get_checked(tmp_path, monkeypatch):
 
 
 def test_stops_if_the_list_of_files_is_empty(monkeypatch):
-    monkeypatch.setattr(update.sources, "files", lambda *_: {})
+    monkeypatch.setattr(update.sources, "dataset", lambda _: {**NOTES, "resources": []})
     with pytest.raises(checks.Failed, match="no monthly files"):
         update.update_months(False, {}, date(2026, 12, 15))
 
