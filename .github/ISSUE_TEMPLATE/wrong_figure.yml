@@ -1,7 +1,7 @@
 name: 🔢 Wrong Figure
 description: A practice or council page doesn't look right
-title: "[Figure]: "
-labels: ["data"]
+title: '[Figure]: '
+labels: ['data']
 body:
   - type: input
     id: page

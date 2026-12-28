@@ -28,13 +28,13 @@ A rising count doesn't mean a practice is accepting new patients, and a falling 
 
 ## The data
 
-| Source | What it's for |
-| ------ | ------------- |
-| [NHSBSA's monthly contractor activity](https://opendata.nhsbsa.net/dataset/english-contractor-monthly-general-dental-activity) | Patient counts and contracted work, for each contract |
-| [NHSBSA's dental official statistics](https://opendata.nhsbsa.net/dataset/dental-official-statistics) | Which practice each contract belongs to, under-2s, and totals to check ours against |
-| [The NHS directory of dental practices](https://www.odsdatasearchandexport.nhs.uk/) | Names and addresses |
-| [The NHS website](https://www.nhs.uk/service-search/find-a-dentist) | Which practices have a page there |
-| [OS Code-Point Open](https://www.ordnancesurvey.co.uk/products/code-point-open) | Where each postcode is, and its council |
+| Source                                                                                                                         | What it's for                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| [NHSBSA's monthly contractor activity](https://opendata.nhsbsa.net/dataset/english-contractor-monthly-general-dental-activity) | Patient counts and contracted work, for each contract                               |
+| [NHSBSA's dental official statistics](https://opendata.nhsbsa.net/dataset/dental-official-statistics)                          | Which practice each contract belongs to, under-2s, and totals to check ours against |
+| [The NHS directory of dental practices](https://www.odsdatasearchandexport.nhs.uk/)                                            | Names and addresses                                                                 |
+| [The NHS website](https://www.nhs.uk/service-search/find-a-dentist)                                                            | Which practices have a page there                                                   |
+| [OS Code-Point Open](https://www.ordnancesurvey.co.uk/products/code-point-open)                                                | Where each postcode is, and its council                                             |
 
 The 🦷 Data workflow checks for new files every morning. If there's one, it imports it, checks it, commits it to [`data/`](../data) and deploys the site, then puts the CSV on a [release](https://github.com/NotAFlightRisk/find-an-nhs-dentist/releases). If a check fails it opens an issue instead, and the site stays as it was.
 
