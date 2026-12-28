@@ -1,6 +1,8 @@
 import { councils, practices } from '#lib/server/data.ts';
 import { SITE } from '#lib/site.ts';
 
+export const prerender = true;
+
 export function GET() {
   const paths = [
     '/',

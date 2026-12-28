@@ -95,6 +95,8 @@ jobs:
           files=$(find build -type f | wc -l)
           echo "🗂️ $files files in the build" >> "$GITHUB_STEP_SUMMARY"
           [ "$files" -lt 20000 ]
+            - name: Check the sitemap and feeds got built
+        run: ls build/sitemap.xml build/council/leeds/feed.xml
       - name: Check nobody's postcode gets out
         run: npm run check:privacy
 
