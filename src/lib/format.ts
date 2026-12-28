@@ -39,3 +39,8 @@ export function percent(change: number) {
 /** "1 practice", "2 practices" */
 export const many = (count: number, one: string, more = `${one}s`) =>
   `${number(count)} ${count === 1 ? one : more}`;
+
+const GLUE = '\u{2060}';
+
+/** Stops "56-58" from splitting over two lines */
+export const unbroken = (text: string) => text.replace(/(\d)-(\d)/g, `$1${GLUE}-${GLUE}$2`);

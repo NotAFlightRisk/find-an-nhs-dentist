@@ -80,12 +80,14 @@
           </tr>
         </thead>
         <tbody>
-          {#each rows as { code, name, adults, change } (code)}
+          {#each rows as { code, name, adults, change, combined } (code)}
             <tr>
               <th scope="row"><a href="/practice/{code}">{name}</a></th>
               <td>{number(adults!)}</td>
               <td>
-                {#if change === null}
+                {#if combined}
+                  Combined count
+                {:else if change === null}
                   No figure
                 {:else}
                   {change < 0 ? 'Down' : 'Up'} {percent(change)}%
@@ -172,6 +174,10 @@
       font-weight: 400;
       text-align: left;
     }
+  }
+
+  td {
+    white-space: nowrap;
   }
 
   thead th {

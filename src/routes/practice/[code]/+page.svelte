@@ -4,7 +4,7 @@
   import Meta from '#lib/components/Meta.svelte';
   import Stale from '#lib/components/Stale.svelte';
   import Under2s from '#lib/components/Under2s.svelte';
-  import { addMonths, month, number, percent } from '#lib/format.ts';
+  import { addMonths, month, number, percent, unbroken } from '#lib/format.ts';
   import { FULL } from '#lib/reasons.ts';
 
   let { data } = $props();
@@ -35,7 +35,7 @@
 />
 
 <Cover>
-  <h1>{name}</h1>
+  <h1>{unbroken(name)}</h1>
   <p class="address">{practice.address}, {practice.postcode}</p>
   {#if page}
     <a class="button" href={page}>Open NHS page for phone number</a>
@@ -75,7 +75,7 @@
         {:else}
           <p class="figure">
             <strong>{number(adults)} adults</strong> seen in the 24 months ending {now}{#if others.length},
-              in one combined count for {others.length + 1} locations{/if}.
+              across {everywhere}{/if}.
           </p>
         {/if}
         {#if change !== null && adults !== null && adultsThen !== null}
@@ -101,7 +101,8 @@
           <h2>Children</h2>
           {#if children !== null}
             <p class="figure">
-              <strong>{number(children)} children</strong> seen in the 12 months ending {now}.
+              <strong>{number(children)} children</strong> seen in the 12 months ending {now}{#if others.length},
+                across {everywhere}{/if}.
             </p>
           {/if}
           <LineChart

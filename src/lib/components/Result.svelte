@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { month as monthName, number, percent } from '../format.ts';
+  import { month as monthName, number, percent, unbroken } from '../format.ts';
   import { SHORT } from '../reasons.ts';
   import { RISING, type Found, type Sort } from '../search.ts';
   import Under2s from './Under2s.svelte';
@@ -25,7 +25,9 @@
       {miles < 0.1 ? 'Less than 0.1 miles away' : `${miles.toFixed(1)} miles away`}
     </p>
     <h4>
-      <a href="/practice/{code}">{name}<span class="visually-hidden">, patient counts</span></a>
+      <a href="/practice/{code}">
+        {unbroken(name)}<span class="visually-hidden">, patient counts</span>
+      </a>
     </h4>
     <p>{address}</p>
   </div>
@@ -35,7 +37,8 @@
     {:else}
       {#if change !== null && !reason && change >= RISING}
         <p>
-          <b class="label">Adult patient count up {percent(change)}%</b> since {monthName(sixAgo)}
+          <b class="label">Adult patient count up {percent(change)}%</b>
+          <span class="since">since {monthName(sixAgo)}</span>
         </p>
       {/if}
       {#if adults}
@@ -116,6 +119,10 @@
     background: var(--label, var(--panel));
     border-radius: 99rem;
     font-weight: 700;
+  }
+
+  .since {
+    white-space: nowrap;
   }
 
   .reason {
