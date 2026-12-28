@@ -28,10 +28,13 @@ def fetch(url: str, tries: int = 4) -> bytes:
     raise AssertionError("unreachable")
 
 
-def files(package: str, prefix: str) -> dict[str, dict]:
+def dataset(package: str) -> dict:
+    return json.loads(fetch(f"{NHSBSA}/package_show?id={package}"))["result"]
+
+
+def files(package: dict, prefix: str) -> dict[str, dict]:
     """Every file in a dataset by name, since NHSBSA sometimes gives them new ids."""
-    result = json.loads(fetch(f"{NHSBSA}/package_show?id={package}"))["result"]
-    return {file["name"]: file for file in result["resources"] if file["name"].startswith(prefix)}
+    return {file["name"]: file for file in package["resources"] if file["name"].startswith(prefix)}
 
 
 def download(file: dict) -> bytes:

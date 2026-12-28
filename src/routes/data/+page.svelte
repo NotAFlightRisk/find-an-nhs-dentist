@@ -2,7 +2,7 @@
   import Cover from '#lib/components/Cover.svelte';
   import Meta from '#lib/components/Meta.svelte';
   import { month } from '#lib/format.ts';
-  import { REPO } from '#lib/site.ts';
+  import { COPYRIGHT, REPO } from '#lib/site.ts';
 
   let { data } = $props();
 
@@ -54,7 +54,8 @@
       reuse this data under the
       <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">
         Open Government Licence
-      </a> if you credit NHSBSA. NHSBSA Copyright 2023-2026.
+      </a>
+      if you credit NHSBSA. {COPYRIGHT}.
     </p>
   </section>
   <section>

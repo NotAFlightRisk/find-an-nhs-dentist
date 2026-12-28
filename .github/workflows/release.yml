@@ -47,13 +47,21 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - name: Build the site
+        env:
+          OGL: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
         run: |
           npm ci
           npm run data
           npm run build
           (cd build && zip -qr ../site.zip .)
           month=$(find data/monthly -name '*.csv' | sort | tail -n1 | xargs basename -s .csv)
-          echo "NOTES=NHSBSA's figures to $(date -d "${month}01" '+%B %Y'), as one CSV and as the whole site." >> "$GITHUB_ENV"
+          {
+            echo "NOTES<<END"
+            echo "NHSBSA's figures to $(date -d "${month}01" '+%B %Y'), as one CSV and as the whole site."
+            echo
+            echo "NHSBSA Copyright 2023-2026, under the [Open Government Licence v3.0]($OGL)."
+            echo END
+          } >> "$GITHUB_ENV"
       - name: Publish the release, with notes since the last one
         env:
           GH_TOKEN: ${{ steps.bot.outputs.token || github.token }}

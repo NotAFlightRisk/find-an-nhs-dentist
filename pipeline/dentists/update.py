@@ -115,7 +115,9 @@ def tidy(source: Path, out: Path) -> None:
 
 def update_months(accept_reissues: bool, known: dict, today: date) -> dict:
     """Fetch any month that's new or has changed, and log the ones that were changed on us."""
-    files = sources.files("english-contractor-monthly-general-dental-activity", MONTH_FILE)
+    dataset = sources.dataset("english-contractor-monthly-general-dental-activity")
+    checks.licence(dataset["notes"])
+    files = sources.files(dataset, MONTH_FILE)
     files = {name: files[name] for name in sorted(files) if name >= MONTH_FILE + FIRST_MONTH}
     checks.need(bool(files), "NHSBSA's list has no monthly files in it")
     newest = max((name for name in known if name.startswith(MONTH_FILE)), default=max(files))
@@ -147,7 +149,7 @@ def update_months(accept_reissues: bool, known: dict, today: date) -> dict:
 
 def update_official(known: dict) -> dict:
     """The yearly release: who runs which practice, under-2s, and totals to check ours against."""
-    files = sources.files("dental-official-statistics", "SDC_")
+    files = sources.files(sources.dataset("dental-official-statistics"), "SDC_")
     contracts, councils = (
         files[max(name for name in files if name.startswith(prefix))]
         for prefix in (CONTRACTS_FILE, COUNCILS_FILE)

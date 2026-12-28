@@ -15,6 +15,14 @@ def need(passed: bool, message: str) -> None:
         raise Failed(message)
 
 
+def licence(notes: str) -> None:
+    """Anybody using NHSBSA's figures has to quote its copyright line, and the years move on."""
+    need(
+        "NHSBSA Copyright 2023-2026" in notes,
+        "NHSBSA's copyright line has changed, so change it everywhere we say 2023-2026",
+    )
+
+
 def practice_code(code: str) -> str:
     """The six-digit form NHSBSA uses, as the directory drops a zero from the front."""
     need(bool(re.fullmatch(r"V\d{5,6}", code)), f"{code!r} isn't the shape of a practice code")
