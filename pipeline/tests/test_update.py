@@ -90,6 +90,12 @@ def test_two_months_at_once_both_get_checked(tmp_path, monkeypatch):
         update.update_months(False, {f"{update.MONTH_FILE}202607": "july"}, date(2026, 12, 15))
 
 
+def test_stops_if_the_list_of_files_is_empty(monkeypatch):
+    monkeypatch.setattr(update.sources, "files", lambda *_: {})
+    with pytest.raises(checks.Failed, match="no monthly files"):
+        update.update_months(False, {}, date(2026, 12, 15))
+
+
 def test_january_comes_after_december():
     assert [month_before(month) for month in ("202601", "202610")] == ["202512", "202609"]
 

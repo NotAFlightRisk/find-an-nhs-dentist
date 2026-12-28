@@ -80,6 +80,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run tag.yml -f bump=minor
 
+      - name: Wait for the site to have it
+        if: steps.import.outputs.new == 'true'
+        run: |
+          site=$(jq -r .homepage package.json)
+          for _ in $(seq 1 30); do
+            sleep 30
+            curl -fs "$site/nhs-dentists.csv" | cmp -s - static/nhs-dentists.csv && exit 0
+          done
+          echo "It's committed, but $site hasn't got it after 15 minutes" >> "$RUNNER_TEMP/import.log"
+          exit 1
+
       - name: Open an issue if somebody needs to look
         if: failure() || steps.import.outputs.new == 'true'
         env:
