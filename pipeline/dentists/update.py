@@ -117,6 +117,7 @@ def update_months(accept_reissues: bool, known: dict, today: date) -> dict:
     """Fetch any month that's new or has changed, and log the ones that were changed on us."""
     files = sources.files("english-contractor-monthly-general-dental-activity", MONTH_FILE)
     files = {name: files[name] for name in sorted(files) if name >= MONTH_FILE + FIRST_MONTH}
+    checks.need(bool(files), "NHSBSA's list has no monthly files in it")
     newest = max((name for name in known if name.startswith(MONTH_FILE)), default=max(files))
     log = DATA / "reissues.csv"
     reissues = list(csv.DictReader(log.open())) if log.exists() else []
