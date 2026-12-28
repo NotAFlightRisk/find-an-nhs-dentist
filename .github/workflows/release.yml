@@ -55,11 +55,12 @@ jobs:
           npm run build
           (cd build && zip -qr ../site.zip .)
           month=$(find data/monthly -name '*.csv' | sort | tail -n1 | xargs basename -s .csv)
+          credit=$(grep -o 'NHSBSA Copyright [0-9-]*' .github/README.md)
           {
             echo "NOTES<<END"
             echo "NHSBSA's figures to $(date -d "${month}01" '+%B %Y'), as one CSV and as the whole site."
             echo
-            echo "NHSBSA Copyright 2023-2026, under the [Open Government Licence v3.0]($OGL)."
+            echo "$credit, under the [Open Government Licence v3.0]($OGL)."
             echo END
           } >> "$GITHUB_ENV"
       - name: Publish the release, with notes since the last one

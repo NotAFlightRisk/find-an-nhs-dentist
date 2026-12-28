@@ -5,6 +5,8 @@ from pathlib import Path
 
 import duckdb
 
+CREDIT = r"NHSBSA Copyright 2023-\d{4}"
+
 
 class Failed(Exception):
     """A check that didn't pass, worded for the issue it opens."""
@@ -15,12 +17,11 @@ def need(passed: bool, message: str) -> None:
         raise Failed(message)
 
 
-def licence(notes: str) -> None:
-    """Anybody using NHSBSA's figures has to quote its copyright line, and the years move on."""
-    need(
-        "NHSBSA Copyright 2023-2026" in notes,
-        "NHSBSA's copyright line has changed, so change it everywhere we say 2023-2026",
-    )
+def credit(notes: str) -> str:
+    """The copyright line that NHSBSA wants quoted next to its figures."""
+    line = re.search(CREDIT, notes)
+    need(bool(line), "NHSBSA has reworded the copyright line that we have to quote")
+    return line[0]
 
 
 def practice_code(code: str) -> str:

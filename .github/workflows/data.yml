@@ -68,7 +68,7 @@ jobs:
           month=$(find data/monthly -name '*.csv' | sort | tail -n1 | xargs basename -s .csv)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
+          git add data .github/README.md src/lib/site.ts
           git commit -m "chore(data): NHSBSA figures to ${month:0:4}-${month:4}"
           remote="https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git"
           git pull --rebase "$remote" main

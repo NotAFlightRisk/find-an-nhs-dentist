@@ -7,7 +7,6 @@ from dentists import checks, update
 from dentists.paths import DATA, MONTHLY
 from dentists.update import month_before, tidy
 
-NOTES = {"notes": 'You must include "NHSBSA Copyright 2023-2026"'}
 ROW = {
     "YEAR_MONTH": "202609",
     "CONTRACT_NUMBER": "0012340001",
@@ -84,18 +83,33 @@ def test_two_months_at_once_both_get_checked(tmp_path, monkeypatch):
         return "\n".join([",".join(row), ",".join(row.values())]).encode()
 
     monkeypatch.setattr(update, "MONTHLY", tmp_path)
-    monkeypatch.setattr(update.sources, "dataset", lambda _: NOTES)
     monkeypatch.setattr(update.sources, "files", lambda *_: files)
     monkeypatch.setattr(update.sources, "download", download)
     (tmp_path / "202607.csv").write_text("contract,adults\n0012340001,1000\n")
     with pytest.raises(checks.Failed, match="202608 file has 9,000 adults"):
-        update.update_months(False, {f"{update.MONTH_FILE}202607": "july"}, date(2026, 12, 15))
+        update.update_months({}, False, {f"{update.MONTH_FILE}202607": "july"}, date(2026, 12, 15))
 
 
-def test_stops_if_the_list_of_files_is_empty(monkeypatch):
-    monkeypatch.setattr(update.sources, "dataset", lambda _: {**NOTES, "resources": []})
+def test_stops_if_the_list_of_files_is_empty():
     with pytest.raises(checks.Failed, match="no monthly files"):
-        update.update_months(False, {}, date(2026, 12, 15))
+        update.update_months({"resources": []}, False, {}, date(2026, 12, 15))
+
+
+def test_the_copyright_line_gets_its_new_year(tmp_path, monkeypatch):
+    readme = tmp_path / "README.md"
+    readme.write_text("NHSBSA Copyright 2023-2026. The figures are NHSBSA's")
+    monkeypatch.setattr(update, "CREDITED", [readme])
+    update.update_credit(checks.credit("&ldquo;NHSBSA Copyright 2023-2027&rdquo; Failure to do so"))
+    assert readme.read_text() == "NHSBSA Copyright 2023-2027. The figures are NHSBSA's"
+
+
+def test_stops_if_the_copyright_line_is_reworded():
+    with pytest.raises(checks.Failed, match="copyright line"):
+        checks.credit("Information you receive which is not subject to NHSBSA Copyright")
+
+
+def test_the_copyright_line_is_still_where_it_gets_updated():
+    assert all(checks.credit(path.read_text()) for path in update.CREDITED)
 
 
 def test_january_comes_after_december():

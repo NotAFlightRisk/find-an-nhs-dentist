@@ -10,7 +10,7 @@ from pathlib import Path
 import duckdb
 
 from . import checks, sources
-from .paths import DATA, MONTHLY, OFFICIAL
+from .paths import DATA, MONTHLY, OFFICIAL, ROOT
 
 FIRST_MONTH = "202110"
 MONTH_FILE = "UDA_CONTRACTOR_"
@@ -28,6 +28,7 @@ COLUMNS = {
     "delivered": ["UDA_DELIVERED"],
     "urgent": ["BAND_UNSCHEDULED_DELIVERED", "BAND_URGENT_DELIVERED"],
 }
+CREDITED = [ROOT / ".github/README.md", ROOT / "src/lib/site.ts"]
 REFERRAL = r"NHS.*TRUST|(FOUNDATION|COMMUNITY) TRUST|COMMUNITY DENTAL SERVICE|\bCIC\b"
 
 CODES = """
@@ -113,10 +114,8 @@ def tidy(source: Path, out: Path) -> None:
     """)
 
 
-def update_months(accept_reissues: bool, known: dict, today: date) -> dict:
+def update_months(dataset: dict, accept_reissues: bool, known: dict, today: date) -> dict:
     """Fetch any month that's new or has changed, and log the ones that were changed on us."""
-    dataset = sources.dataset("english-contractor-monthly-general-dental-activity")
-    checks.licence(dataset["notes"])
     files = sources.files(dataset, MONTH_FILE)
     files = {name: files[name] for name in sorted(files) if name >= MONTH_FILE + FIRST_MONTH}
     checks.need(bool(files), "NHSBSA's list has no monthly files in it")
@@ -208,12 +207,21 @@ def update_practices() -> None:
     write_csv(DATA / "practices.csv", kept)
 
 
+def update_credit(line: str) -> None:
+    """NHSBSA's copyright line has the year in it, so ours has to keep up."""
+    for path in CREDITED:
+        path.write_text(re.sub(checks.CREDIT, line, path.read_text()))
+
+
 def update(accept_reissues: bool = False) -> bool:
     path = DATA / "sources.json"
     known = json.loads(path.read_text()) if path.exists() else {}
-    seen = update_months(accept_reissues, known, date.today()) | update_official(known)
+    monthly = sources.dataset("english-contractor-monthly-general-dental-activity")
+    credit = checks.credit(monthly["notes"])
+    seen = update_months(monthly, accept_reissues, known, date.today()) | update_official(known)
     if seen == known:
         return False
     update_practices()
+    update_credit(credit)
     path.write_text(json.dumps(seen, indent=2) + "\n")
     return True
