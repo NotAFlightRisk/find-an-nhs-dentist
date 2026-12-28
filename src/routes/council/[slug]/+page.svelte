@@ -89,8 +89,10 @@
                   Combined count
                 {:else if change === null}
                   No figure
+                {:else if percent(change) === '0'}
+                  About the same
                 {:else}
-                  {change < 0 ? 'Down' : 'Up'} {percent(change)}%
+                  {change < 0 ? 'Down' : 'Up'}&nbsp;{percent(change)}%
                 {/if}
               </td>
             </tr>
@@ -144,6 +146,9 @@
     border-top: 2px solid var(--rule);
 
     a {
+      flex: 1;
+      margin-block: calc(var(--space-3) * -1);
+      padding-block: var(--space-3);
       font-weight: 700;
     }
 
@@ -176,8 +181,10 @@
     }
   }
 
-  td {
-    white-space: nowrap;
+  tbody a {
+    display: block;
+    margin-block: calc(var(--space-3) * -1);
+    padding-block: var(--space-3);
   }
 
   thead th {

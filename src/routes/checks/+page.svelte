@@ -116,6 +116,6 @@
   }
 
   tfoot tr:first-child :is(th, td) {
-    border-top: 2px solid var(--rule-strong);
+    border-top: 3px solid var(--rule-strong);
   }
 </style>

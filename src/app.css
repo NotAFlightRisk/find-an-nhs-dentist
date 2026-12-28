@@ -65,6 +65,9 @@ html {
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
   margin: 0;
   font-size: var(--step-0);
   overflow-wrap: break-word;

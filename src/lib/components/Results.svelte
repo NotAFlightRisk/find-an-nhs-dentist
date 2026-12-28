@@ -107,6 +107,17 @@
 
   .results {
     padding-block: var(--space-6);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: open 200ms ease-out;
+    }
+  }
+
+  @keyframes open {
+    from {
+      opacity: 0;
+      translate: 0 calc(var(--space-5) * -1);
+    }
   }
 
   header {
