@@ -29,11 +29,13 @@ test("sums up a council's month", () => {
       'Across them, counts rose by 1,200 adults and fell by 1.'
   );
 });
+
 test.each([
   ['St. Helens', 'st helens'],
   ['st helens', 'st helens'],
   ["King's Lynn and West Norfolk", 'kings lynn and west norfolk'],
-  ['kings lynn', 'kings lynn'],
+  ['king\u2019s', 'kings'],
+  ['bath & north', 'bath and north'],
   ['  Newcastle-under-Lyme  ', 'newcastle under lyme'],
   ['Café', 'cafe']
 ])('normalises %s for search', (input, expected) => {

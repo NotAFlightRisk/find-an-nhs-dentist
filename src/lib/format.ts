@@ -44,10 +44,12 @@ const GLUE = '\u{2060}';
 
 /** Stops "56-58" from splitting over two lines */
 export const unbroken = (text: string) => text.replace(/(\d)-(\d)/g, `$1${GLUE}-${GLUE}$2`);
-/** Lowercase, strip accents, and drop punctuation so search ignores it: "St. Helens" -> "st helens", "King's Lynn" -> "kings lynn". */
+
+/** So "kings lynn" finds King's Lynn, and "bath & north" finds Bath and North */
 export function normaliseSearchText(value: string): string {
   return value
     .toLowerCase()
+    .replace(/&/g, ' and ')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/['\u2019]/g, '')
