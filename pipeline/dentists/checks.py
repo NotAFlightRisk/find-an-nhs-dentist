@@ -86,6 +86,31 @@ def councils(without: int) -> None:
     need(without <= 10, f"{without} practices are in a council the yearly release doesn't have")
 
 
+def council_changes(by_council: dict, history: dict, month: str) -> None:
+    """The latest council figures should add up to the changes shown in its table."""
+    for council, practices in by_council.items():
+        months = history.get(council, [])
+        need(bool(months) and months[-1]["month"] == month, f"{council} has no figures for {month}")
+        changes = [
+            r["adults"] - r["adults_then"]
+            for r in practices
+            if r["reason"] not in ("hidden", "shared") and r["change"] is not None
+        ]
+        expected = {
+            "practices": len(changes),
+            "rose": sum(n > 0 for n in changes),
+            "fell": sum(n < 0 for n in changes),
+            "up": sum(n for n in changes if n > 0),
+            "down": -sum(n for n in changes if n < 0),
+        }
+        for key, count in expected.items():
+            found = months[-1][key]
+            need(
+                found == count,
+                f"{council} {month}: {key} is {found}, its practice table gives {count}",
+            )
+
+
 def national(con: duckdb.DuckDBPyConnection) -> dict[str, list[int]]:
     """Every contract in the yearly release, added up, beside the total NHSBSA gives."""
     totals = {}
