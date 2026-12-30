@@ -1,17 +1,17 @@
 <script lang="ts">
   import Cover from '#lib/components/Cover.svelte';
   import Meta from '#lib/components/Meta.svelte';
-  import { many } from '#lib/format.ts';
+  import { many, normaliseSearchText } from '#lib/format.ts';
 
   let { data } = $props();
   let filter = $state('');
 
-  const wanted = $derived(filter.trim().toLowerCase());
+  const wanted = $derived(normaliseSearchText(filter));
   const letters = $derived(
     data.letters
       .map(({ letter, councils }) => ({
         letter,
-        councils: councils.filter(({ name }) => name.toLowerCase().includes(wanted))
+        councils: councils.filter(({ name }) => normaliseSearchText(name).includes(wanted))
       }))
       .filter(({ councils }) => councils.length)
   );
