@@ -30,12 +30,12 @@ test("sums up a council's month", () => {
   );
 });
 test.each([
-	['St. Helens', 'st helens'],
-	['st helens', 'st helens'],
-	["King's Lynn and West Norfolk", 'kings lynn and west norfolk'],
-	['kings lynn', 'kings lynn'],
-	['  Newcastle-under-Lyme  ', 'newcastle under lyme'],
-	['Café', 'cafe']
+  ['St. Helens', 'st helens'],
+  ['st helens', 'st helens'],
+  ["King's Lynn and West Norfolk", 'kings lynn and west norfolk'],
+  ['kings lynn', 'kings lynn'],
+  ['  Newcastle-under-Lyme  ', 'newcastle under lyme'],
+  ['Café', 'cafe']
 ])('normalises %s for search', (input, expected) => {
-	expect(normaliseSearchText(input)).toBe(expected);
+  expect(normaliseSearchText(input)).toBe(expected);
 });
