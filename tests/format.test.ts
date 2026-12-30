@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { summary } from '#lib/council.ts';
-import { addMonths, day, month, percent } from '#lib/format.ts';
+import { addMonths, day, month, normaliseSearchText, percent } from '#lib/format.ts';
 
 test('writes dates out', () => {
   expect(month('2026-09')).toBe('September 2026');
@@ -28,4 +28,14 @@ test("sums up a council's month", () => {
     'the rolling adult count rose at 1 practice and fell at 2. ' +
       'Across them, counts rose by 1,200 adults and fell by 1.'
   );
+});
+test.each([
+	['St. Helens', 'st helens'],
+	['st helens', 'st helens'],
+	["King's Lynn and West Norfolk", 'kings lynn and west norfolk'],
+	['kings lynn', 'kings lynn'],
+	['  Newcastle-under-Lyme  ', 'newcastle under lyme'],
+	['Café', 'cafe']
+])('normalises %s for search', (input, expected) => {
+	expect(normaliseSearchText(input)).toBe(expected);
 });
