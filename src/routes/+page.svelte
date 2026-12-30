@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tick } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import type { Snapshot } from '@sveltejs/kit';
   import { page } from '$app/state';
   import Cover from '#lib/components/Cover.svelte';
@@ -37,13 +37,14 @@
   async function run(hash: string) {
     const postcode = parsePostcode(hash);
     if (hash && !postcode) return;
-    typed = place = postcode ? postcode.join(' ').trim() : '';
+    const mine = postcode ? postcode.join(' ').trim() : '';
+    if (!mine && !untrack(() => place)) return;
+    typed = place = mine;
     found = null;
     problem = '';
     view = { sort: 'change', bands: 1, top: 0 };
     if (!postcode) return;
 
-    const mine = place;
     try {
       const practices = await search(...postcode);
       if (mine !== place) return;
