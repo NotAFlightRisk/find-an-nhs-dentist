@@ -6,6 +6,7 @@
   import Under2s from '#lib/components/Under2s.svelte';
   import { addMonths, month, number, percent, unbroken } from '#lib/format.ts';
   import { FULL } from '#lib/reasons.ts';
+  import { NHS_CONTACT } from '#lib/site.ts';
 
   let { data } = $props();
   const { practice, others, since } = $derived(data);
@@ -39,7 +40,7 @@
   <h1>{unbroken(name)}</h1>
   <p class="address">{practice.address}, {practice.postcode}</p>
   {#if page}
-    <a class="button" href={page}>Open NHS page for phone number</a>
+    <a class="button" href="{page}{NHS_CONTACT}">Open NHS page for phone number</a>
   {:else}
     <p>There isn't an NHS page for this practice.</p>
   {/if}
