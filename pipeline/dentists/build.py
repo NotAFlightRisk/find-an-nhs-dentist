@@ -102,6 +102,11 @@ def work_out(con: duckdb.DuckDBPyConnection, now: date, released: str) -> tuple[
     for back in reversed(range(MONTHS_IN_FEED)):
         month = add_months(now, -back)
         rank(con, month.isoformat(), released, shared)
+        groups = share_out(con, shared)
+        con.execute(
+            "UPDATE ranked SET change = NULL, reason = 'shared' WHERE code IN (SELECT unnest(?))",
+            [list(groups)],
+        )
         con.execute(
             "UPDATE ranked SET change = NULL, reason = 'hidden' WHERE code IN (SELECT unnest(?))",
             [list(hidden)],
@@ -109,7 +114,6 @@ def work_out(con: duckdb.DuckDBPyConnection, now: date, released: str) -> tuple[
         for row in rows(con, COUNCILS):
             councils.setdefault(row.pop("council"), []).append({"month": f"{month:%Y-%m}", **row})
 
-    groups = share_out(con, shared)
     con.execute("CREATE TEMP TABLE grouped (code VARCHAR, unit VARCHAR)")
     con.executemany("INSERT INTO grouped VALUES (?, ?)", [[c, g[0]] for c, g in groups.items()])
     con.execute(f"SET VARIABLE since = getvariable('now') - INTERVAL {MONTHS_BACK} MONTH")
@@ -250,6 +254,8 @@ def build() -> None:
     for r in practices:
         if r["reason"] != "gone" and r["council"] in councils:
             by_council.setdefault(r["council"], []).append(r)
+
+    checks.council_changes(by_council, history, f"{now:%Y-%m}")
 
     combined = {r["group"][0]: r for r in practices if r["group"]}
     alone = [r for r in practices if not r["group"]]

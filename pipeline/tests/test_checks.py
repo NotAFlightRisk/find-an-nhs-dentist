@@ -74,3 +74,27 @@ def test_stops_if_anybodys_been_lost():
     checks.adds_up({"practices": 90, "combined": 9, "unplaced": 1}, 100)
     with pytest.raises(checks.Failed):
         checks.adds_up({"practices": 90, "combined": 9, "unplaced": 0}, 100)
+
+
+def test_council_totals_match_the_changes_shown_in_the_table():
+    practices = [
+        {"adults": 110, "adults_then": 100, "change": 0.1, "reason": None},
+        {"adults": 90, "adults_then": 120, "change": -0.25, "reason": "referral"},
+        {"adults": 100, "adults_then": 100, "change": 0, "reason": None},
+        {"change": None, "reason": "shared"},
+        {"change": None, "reason": "hidden"},
+        {"change": None, "reason": "small"},
+    ]
+    latest = {"month": "2026-09", "practices": 3, "rose": 1, "fell": 1, "up": 10, "down": 30}
+    checks.council_changes({"A": practices}, {"A": [latest]}, "2026-09")
+    for key in ("practices", "rose", "fell", "up", "down"):
+        with pytest.raises(checks.Failed, match=f"A 2026-09: {key}"):
+            checks.council_changes({"A": practices}, {"A": [latest | {key: 0}]}, "2026-09")
+
+
+def test_no_council_changes_is_not_the_same_as_a_missing_month():
+    latest = {"month": "2026-09", "practices": 0, "rose": 0, "fell": 0, "up": 0, "down": 0}
+    practices = {"A": [{"change": None, "reason": "shared"}]}
+    checks.council_changes(practices, {"A": [latest]}, "2026-09")
+    with pytest.raises(checks.Failed, match="A has no figures for 2026-10"):
+        checks.council_changes(practices, {"A": [latest]}, "2026-10")
