@@ -1,9 +1,11 @@
 import csv
 from datetime import date
+from http.client import IncompleteRead
+from io import BytesIO
 
 import pytest
 
-from dentists import checks, update
+from dentists import checks, sources, update
 from dentists.paths import DATA, MONTHLY
 from dentists.update import month_before, tidy
 
@@ -85,9 +87,23 @@ def test_two_months_at_once_both_get_checked(tmp_path, monkeypatch):
     monkeypatch.setattr(update, "MONTHLY", tmp_path)
     monkeypatch.setattr(update.sources, "files", lambda *_: files)
     monkeypatch.setattr(update.sources, "download", download)
-    (tmp_path / "202607.csv").write_text("contract,adults\n0012340001,1000\n")
+    (tmp_path / "202607.csv").write_text("contract,postcode,adults,children\n1,LS1 1AA,1000,300\n")
     with pytest.raises(checks.Failed, match="202608 file has 9,000 adults"):
         update.update_months({}, False, {f"{update.MONTH_FILE}202607": "july"}, date(2026, 12, 15))
+
+
+def test_tries_again_when_a_download_is_cut_off(monkeypatch):
+    replies = [IncompleteRead(b"half"), BytesIO(b"all of it")]
+
+    def urlopen(*_, **__):
+        reply = replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+    monkeypatch.setattr(sources, "urlopen", urlopen)
+    monkeypatch.setattr(sources.time, "sleep", lambda _: None)
+    assert sources.fetch("https://example.com") == b"all of it"
 
 
 def test_stops_if_the_list_of_files_is_empty():

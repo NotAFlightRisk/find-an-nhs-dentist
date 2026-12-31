@@ -95,7 +95,7 @@ def share_out(con: duckdb.DuckDBPyConnection, overrides: dict) -> dict[str, list
 
 def work_out(con: duckdb.DuckDBPyConnection, now: date, released: str) -> tuple[list, dict]:
     """Every practice's figures, and each council's for the last year of months."""
-    shared, hidden = override("shared"), override("hide")
+    shared, hide = override("shared"), override("hide")
     con.execute("CREATE TEMP TABLE homes AS SELECT code, postcode, active FROM practices")
 
     councils: dict[str, list] = {}
@@ -103,6 +103,7 @@ def work_out(con: duckdb.DuckDBPyConnection, now: date, released: str) -> tuple[
         month = add_months(now, -back)
         rank(con, month.isoformat(), released, shared)
         groups = share_out(con, shared)
+        hidden = hide.keys() | {code for code, group in groups.items() if hide.keys() & group}
         con.execute(
             "UPDATE ranked SET change = NULL, reason = 'shared' WHERE code IN (SELECT unnest(?))",
             [list(groups)],
@@ -249,7 +250,7 @@ def build() -> None:
         }
         for row in place
     }
-    checks.councils(sum(r["council"] not in councils for r in practices))
+    checks.councils([r["council"] for r in practices], councils)
     by_council: dict[str, list] = {}
     for r in practices:
         if r["reason"] != "gone" and r["council"] in councils:

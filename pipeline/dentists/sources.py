@@ -3,6 +3,7 @@
 import hashlib
 import json
 import time
+from http.client import IncompleteRead
 from urllib.error import URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -21,7 +22,7 @@ def fetch(url: str, tries: int = 4) -> bytes:
         try:
             with urlopen(request, timeout=300) as response:
                 return response.read()
-        except (URLError, TimeoutError, ConnectionError):
+        except (URLError, IncompleteRead, TimeoutError, ConnectionError):
             if attempt == tries:
                 raise
             time.sleep(10 * attempt)

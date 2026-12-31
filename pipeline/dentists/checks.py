@@ -36,14 +36,20 @@ def same_month(expected: str, found: list[str]) -> None:
 
 def month(file: Path, previous: Path | None) -> None:
     """The newest month should look a lot like the one before it."""
-    size = "SELECT count(*), count(DISTINCT contract), sum(adults) FROM read_csv(?)"
-    rows, contracts, adults = duckdb.execute(size, [str(file)]).fetchone()
+    size = """
+        SELECT count(*), sum(adults), sum(children), count(DISTINCT contract), count(postcode)
+        FROM read_csv(?, types = {'postcode': 'VARCHAR'})
+    """
+    rows, adults, children, contracts, placed = duckdb.execute(size, [str(file)]).fetchone()
     need(rows == contracts, f"{rows - contracts} contracts are in the {file.stem} file twice")
-    if previous and previous.exists():
-        rows_then, _, adults_then = duckdb.execute(size, [str(previous)]).fetchone()
+    need(placed >= rows * 0.99, f"{rows - placed:,} contracts in {file.stem} have no postcode")
+    if previous:
+        need(previous.exists(), f"there's a {file.stem} file, but not one for {previous.stem}")
+        rows_then, adults_then, children_then, *_ = duckdb.execute(size, [str(previous)]).fetchone()
         for what, now, then, most in (
             ("rows", rows, rows_then, 0.1),
             ("adults", adults, adults_then, 0.02),
+            ("children", children, children_then, 0.06),
         ):
             need(
                 abs(now / then - 1) <= most,
@@ -68,10 +74,13 @@ def reissue(old: Path, new: Path, accepted: bool) -> int:
     return moved
 
 
-def directory(practices: dict, links: dict) -> None:
-    active = sum(row["active"] for row in practices.values())
-    need(active > 8000, f"only {active:,} active practices in the NHS directory")
-    need(len(links) > 5000, f"only {len(links):,} dentists on the NHS website's list")
+def directory(practices: list[dict], before: list[dict]) -> None:
+    """The directory and the NHS website's list should be about as long as last time."""
+    for key, what in (("active", "active practices"), ("nhs_page", "practices with an NHS page")):
+        now, then = (
+            sum(str(row[key]) not in ("", "0") for row in rows) for rows in (practices, before)
+        )
+        need(abs(now - then) <= then * 0.05, f"there are {now:,} {what}, and there were {then:,}")
 
 
 def adds_up(parts: dict[str, int], total: int) -> None:
@@ -79,11 +88,20 @@ def adds_up(parts: dict[str, int], total: int) -> None:
         sum(parts.values()) == total,
         f"{sum(parts.values()):,} adults placed, out of {total:,} in NHSBSA's file",
     )
+    lost = parts["unplaced"]
+    need(lost <= total * 0.005, f"{lost:,} of {total:,} adults are at practices we can't place")
 
 
-def councils(without: int) -> None:
+def councils(found: list[str | None], known: dict) -> None:
     """A brand new council is in Code-Point Open months before it's in the yearly release."""
-    need(without <= 10, f"{without} practices are in a council the yearly release doesn't have")
+    new = [code for code in found if code and code not in known]
+    need(
+        not new,
+        f"{len(new)} practices are in a council the yearly release doesn't have"
+        f" ({', '.join(sorted(set(new)))})",
+    )
+    without = found.count(None)
+    need(without <= 10, f"{without} practices have a postcode that isn't in Code-Point Open")
 
 
 def council_changes(by_council: dict, history: dict, month: str) -> None:
