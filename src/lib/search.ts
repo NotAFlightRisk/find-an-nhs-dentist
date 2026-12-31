@@ -1,3 +1,4 @@
+import { NHS_CONTACT } from './site.ts';
 import type { Reason, Under2s } from './types.ts';
 
 /** Tens of metres east and north, which is what the search files are in */
@@ -54,7 +55,7 @@ export function byDistance(practices: Practices, [east, north]: Point): Found[] 
       code,
       name: practices.name[index],
       address: practices.address[index],
-      page: `${NHS}/${practices.page[index]}/${code}`,
+      page: `${NHS}/${practices.page[index]}/${code}${NHS_CONTACT}`,
       miles:
         Math.hypot(practices.at[index][0] - east, practices.at[index][1] - north) /
         TEN_METRES_A_MILE,

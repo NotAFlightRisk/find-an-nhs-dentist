@@ -77,6 +77,11 @@ test('measures in miles, from tens of metres', () => {
     ['Near', '1.0'],
     ['Far', '2.0']
   ]);
-  expect(found[0].page).toBe('https://www.nhs.uk/services/dentist/near/V000002');
+  expect(found[0].page).toBe(
+    'https://www.nhs.uk/services/dentist/near/V000002/contact-details-and-opening-times'
+  );
+  expect(found[1].page).toBe(
+    'https://www.nhs.uk/services/dentist/far/V000001/contact-details-and-opening-times'
+  );
   expect(found[0].under2s).toEqual({ count: 2, hidden: true });
 });
