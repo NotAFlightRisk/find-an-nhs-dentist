@@ -29,6 +29,7 @@ jobs:
     env:
       HAS_BOT: ${{ secrets.BOT_PRIVATE_KEY != '' }}
       GH_REPO: ${{ github.repository }}
+      STOPPED: The data update has stopped
     steps:
       - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         id: bot
@@ -61,6 +62,7 @@ jobs:
           } 2>&1 | tee "$RUNNER_TEMP/import.log"
 
       - name: Commit it, which sets off a deploy
+        id: commit
         if: steps.import.outputs.new == 'true'
         env:
           TOKEN: ${{ steps.bot.outputs.token || github.token }}
@@ -80,15 +82,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run tag.yml -f bump=minor
 
-      - name: Wait for the site to have it
+      - name: Wait for the site and the release to have it
         if: steps.import.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          csv=nhs-dentists.csv
           site=$(jq -r .homepage package.json)
           for _ in $(seq 1 30); do
             sleep 30
-            curl -fs "$site/nhs-dentists.csv" | cmp -s - static/nhs-dentists.csv && exit 0
+            late=
+            curl -fs "$site/$csv" | cmp -s - "static/$csv" || late="$site"
+            gh release download -p "$csv" -O - | cmp -s - "static/$csv" || late="${late:+$late and }the latest release"
+            [ -z "$late" ] && exit 0
           done
-          echo "It's committed, but $site hasn't got it after 15 minutes" >> "$RUNNER_TEMP/import.log"
+          echo "After 15 minutes it still isn't on $late" >> "$RUNNER_TEMP/import.log"
           exit 1
 
       - name: Open an issue if somebody needs to look
@@ -96,10 +104,15 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.bot.outputs.token || github.token }}
           STATUS: ${{ job.status }}
+          COMMITTED: ${{ steps.commit.outcome == 'success' }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          if [ "$STATUS" = failure ]; then
-            title="The data update has stopped"
+          if [ "$STATUS" = failure ] && [ "$COMMITTED" = true ]; then
+            title="The new figures haven't gone out everywhere"
+            detail="[The last run]($RUN) committed them, then stopped. It said:"
+            log=$(tail -n 15 "$RUNNER_TEMP/import.log")
+          elif [ "$STATUS" = failure ]; then
+            title="$STOPPED"
             detail="[The last run]($RUN) didn't finish, so the site's still on the figures it had. It said:"
             log=$(tail -n 15 "$RUNNER_TEMP/import.log" || echo "Nothing, it never got as far as the import")
           elif jq -e '.top - .nearest < 10' data/backtest.json > /dev/null; then
@@ -109,10 +122,24 @@ jobs:
           else
             exit 0
           fi
-          open=$(gh issue list --state open --json title -q '.[].title' --limit 200)
-          grep -qxF "$title" <<< "$open" && exit 0
           { echo "$detail"; echo; sed 's/^/    /' <<< "$log"; } > "$RUNNER_TEMP/issue.md"
-          gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"
+          open=$(TITLE="$title" gh issue list --json number,title --limit 200 \
+            -q '[.[] | select(.title == env.TITLE).number][0] // empty')
+          if [ -z "$open" ]; then
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"
+          elif ! gh issue view "$open" --json body,comments -q '.body, .comments[].body' \
+            | grep -qxF "    $(tail -n 1 <<< "$log")"; then
+            gh issue comment "$open" --body-file "$RUNNER_TEMP/issue.md"
+          fi
+
+      - name: Close the issue once it's going again
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token || github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh issue list --json number,title --limit 200 \
+            -q '.[] | select(.title == env.STOPPED).number' \
+            | xargs -rI{} gh issue close {} --comment "[This run]($RUN) worked, so it's going again."
 
       - name: Sum it up
         if: always()
