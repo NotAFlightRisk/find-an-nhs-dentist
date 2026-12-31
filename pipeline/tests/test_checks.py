@@ -8,10 +8,10 @@ from dentists import checks
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
-def monthly(folder: Path, name: str, adults: list[int]) -> Path:
+def monthly(folder: Path, name: str, adults: list[int], children=50, postcode="LS1 1AA") -> Path:
     file = folder / f"{name}.csv"
-    rows = [f"{number},{count}" for number, count in enumerate(adults)]
-    file.write_text("\n".join(["contract,adults", *rows]) + "\n")
+    rows = [f"{number},{postcode},{count},{children}" for number, count in enumerate(adults)]
+    file.write_text("\n".join(["contract,postcode,adults,children", *rows]) + "\n")
     return file
 
 
@@ -56,9 +56,24 @@ def test_stops_at_a_month_that_looks_nothing_like_the_last(tmp_path, adults):
         checks.month(monthly(tmp_path, "202609", adults), monthly(tmp_path, "202608", [100] * 100))
 
 
+@pytest.mark.parametrize(
+    ("blank", "problem"),
+    [({"children": 0}, "0 children"), ({"postcode": ""}, "100 contracts in 202609 have no postc")],
+)
+def test_stops_at_a_column_with_nothing_in_it(tmp_path, blank, problem):
+    august = monthly(tmp_path, "202608", [100] * 100)
+    with pytest.raises(checks.Failed, match=problem):
+        checks.month(monthly(tmp_path, "202609", [100] * 100, **blank), august)
+
+
+def test_stops_if_a_month_was_skipped(tmp_path):
+    with pytest.raises(checks.Failed, match="not one for 202608"):
+        checks.month(monthly(tmp_path, "202609", [100]), tmp_path / "202608.csv")
+
+
 def test_stops_at_a_contract_thats_in_twice(tmp_path):
     file = tmp_path / "202609.csv"
-    file.write_text("contract,adults\n1,5\n1,5\n")
+    file.write_text("contract,postcode,adults,children\n1,LS1 1AA,5,5\n1,LS1 1AA,5,5\n")
     with pytest.raises(checks.Failed, match="twice"):
         checks.month(file, None)
 
@@ -71,9 +86,27 @@ def test_a_big_correction_waits_for_a_person(tmp_path):
 
 
 def test_stops_if_anybodys_been_lost():
-    checks.adds_up({"practices": 90, "combined": 9, "unplaced": 1}, 100)
-    with pytest.raises(checks.Failed):
-        checks.adds_up({"practices": 90, "combined": 9, "unplaced": 0}, 100)
+    checks.adds_up({"practices": 900, "combined": 95, "unplaced": 5}, 1000)
+    with pytest.raises(checks.Failed, match="999 adults placed"):
+        checks.adds_up({"practices": 900, "combined": 95, "unplaced": 4}, 1000)
+    with pytest.raises(checks.Failed, match="6 of 1,000 adults"):
+        checks.adds_up({"practices": 900, "combined": 94, "unplaced": 6}, 1000)
+
+
+@pytest.mark.parametrize(("active", "pages"), [(94, 100), (100, 94)])
+def test_stops_at_a_short_directory_or_nhs_list(active, pages):
+    def listed(active: int, pages: int) -> list[dict]:
+        return [{"active": int(n < active), "nhs_page": "url" * (n < pages)} for n in range(100)]
+
+    checks.directory(listed(95, 95), listed(100, 100))
+    with pytest.raises(checks.Failed, match="there are 94 .* there were 100"):
+        checks.directory(listed(active, pages), listed(100, 100))
+
+
+def test_stops_at_a_council_it_doesnt_know():
+    checks.councils(["E1", None], {"E1": "Leeds"})
+    with pytest.raises(checks.Failed, match=r"1 practices .* \(E2\)"):
+        checks.councils(["E1", "E2", None], {"E1": "Leeds"})
 
 
 def test_council_totals_match_the_changes_shown_in_the_table():

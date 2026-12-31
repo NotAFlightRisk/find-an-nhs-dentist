@@ -202,9 +202,11 @@ def update_practices() -> None:
             "active": int(row[12] == "ACTIVE"),
             "nhs_page": links.get(code, ""),
         }
-    checks.directory(practices, links)
     kept = [row for code, row in sorted(practices.items()) if row["active"] or code in used]
-    write_csv(DATA / "practices.csv", kept)
+    path = DATA / "practices.csv"
+    with path.open() as file:
+        checks.directory(kept, list(csv.DictReader(file)))
+    write_csv(path, kept)
 
 
 def update_credit(line: str) -> None:

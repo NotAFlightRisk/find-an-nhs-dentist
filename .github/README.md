@@ -53,7 +53,8 @@ There are three files in [`data/overrides`](../data/overrides) for the things th
 
 - `shared.yml` has contracts that cover several practices, where the data doesn't show it
 - `postcodes.yml` has postcodes that are missing from Code-Point Open
-- `hide.yml` has practices whose figures are plainly wrong, so they aren't shown
+- `hide.yml` has practices whose figures are plainly wrong, so they aren't shown. If one's in a
+  combined count, that hides everybody who shares it
 
 If a figure looks off, please [open an issue](https://github.com/NotAFlightRisk/find-an-nhs-dentist/issues/new?template=wrong_figure.yml).
 
