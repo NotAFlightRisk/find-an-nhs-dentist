@@ -49,6 +49,17 @@ async function load<T>(file: string): Promise<T | null> {
   return response.json();
 }
 
+let practices: Promise<Practices | null> | undefined;
+
+/** The one big file, which can get a head start while somebody's still typing */
+export function loadPractices(): Promise<Practices | null> {
+  practices ??= load<Practices>('practices').catch((error) => {
+    practices = undefined;
+    throw error;
+  });
+  return practices;
+}
+
 export function byDistance(practices: Practices, [east, north]: Point): Found[] {
   return practices.code
     .map((code, index) => ({
@@ -73,12 +84,12 @@ export function byDistance(practices: Practices, [east, north]: Point): Found[] 
 
 /** Every practice in England, nearest first, or null if there's no such postcode in it */
 export async function search(outcode: string, inward: string): Promise<Found[] | null> {
-  const [practices, postcodes] = await Promise.all([
-    load<Practices>('practices'),
+  const [everywhere, postcodes] = await Promise.all([
+    loadPractices(),
     load<Record<string, Point>>(outcode.toLowerCase())
   ]);
   const here = postcodes?.[inward];
-  return here ? byDistance(practices!, here) : null;
+  return here ? byDistance(everywhere!, here) : null;
 }
 
 export type Group = 'first' | 'rest' | 'all' | 'unranked' | 'distance' | 'under2s' | 'unknown';
@@ -102,7 +113,8 @@ export function arrange(
   if (sort === 'change') {
     const ranked = band.filter(({ reason }) => !reason);
     ranked.sort((one, other) => other.change! - one.change!);
-    const first = ringFirst && ranked[0]?.change! >= RISING ? ranked.splice(0, 3) : [];
+    const rising = ranked.filter(({ change }) => change! >= RISING);
+    const first = ringFirst ? ranked.splice(0, Math.min(rising.length, 3)) : [];
     groups.push({ group: 'first', practices: first });
     groups.push({ group: first.length ? 'rest' : 'all', practices: ranked });
     groups.push({ group: 'unranked', practices: band.filter(({ reason }) => reason) });

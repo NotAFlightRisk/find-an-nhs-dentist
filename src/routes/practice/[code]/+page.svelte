@@ -1,5 +1,6 @@
 <script lang="ts">
   import Cover from '#lib/components/Cover.svelte';
+  import Help from '#lib/components/Help.svelte';
   import LineChart from '#lib/components/LineChart.svelte';
   import Meta from '#lib/components/Meta.svelte';
   import Stale from '#lib/components/Stale.svelte';
@@ -161,6 +162,8 @@
       {/if}
     </div>
   {/if}
+
+  <Help />
 
   <ul class="links">
     <li><a href="/#{practice.postcode.replace(' ', '')}">Search near this practice</a></li>

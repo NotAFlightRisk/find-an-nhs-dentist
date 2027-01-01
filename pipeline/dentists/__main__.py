@@ -24,7 +24,7 @@ def update(options: argparse.Namespace) -> None:
     rank(con, now.isoformat(), released.isoformat(), override("shared"))
     result = backtest(con)
     (DATA / "backtest.json").write_text(json.dumps(result, indent=2) + "\n")
-    print(f"Top three grew {result['top']}% of the time, nearest three {result['nearest']}%")
+    print(f"Our picks grew {result['top']}% of the time, nearest three {result['nearest']}%")
 
 
 def build(_: argparse.Namespace) -> None:

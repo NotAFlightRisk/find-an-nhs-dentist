@@ -32,7 +32,9 @@
     </p>
   </div>
   <div class="figures">
-    {#if sort === 'under2s'}
+    {#if sort === 'under2s' && reason === 'shared'}
+      <p>{SHORT.shared}</p>
+    {:else if sort === 'under2s'}
       <p><Under2s seen={under2s} date={released} /></p>
     {:else}
       {#if reason}

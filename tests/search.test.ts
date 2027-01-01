@@ -29,9 +29,17 @@ const near = [
 
 test('puts the biggest rises first, then whoever is nearer', () => {
   expect(names(arrange(near, 'change', true))).toEqual([
-    ['first', 'up9 up4 flat'],
-    ['rest', 'also-flat down'],
+    ['first', 'up9'],
+    ['rest', 'up4 flat also-flat down'],
     ['unranked', 'shared']
+  ]);
+});
+
+test('never says to ring more than three first', () => {
+  const rising = [0.05, 0.3, 0.06, 0.2].map((change) => practice(`up${change * 100}`, { change }));
+  expect(names(arrange(rising, 'change', true))).toEqual([
+    ['first', 'up30 up20 up6'],
+    ['rest', 'up5']
   ]);
 });
 

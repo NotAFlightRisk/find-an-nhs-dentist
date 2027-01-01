@@ -49,7 +49,10 @@
       const practices = await search(...postcode);
       if (mine !== place) return;
       found = practices;
-      if (!found) problem = `We couldn't find ${place} in England. Try just the first half.`;
+      if (!found)
+        problem = postcode[1]
+          ? `We couldn't find ${place}, and this site only covers England. If it's an English postcode, try just the first half.`
+          : `We couldn't find ${place}. Check your postcode, as this site only covers England.`;
       settle();
     } catch {
       if (mine === place) problem = "The practice files didn't load. Try again.";
@@ -65,9 +68,9 @@
   path="/"
 />
 
-<Cover large={!found}>
-  <h1 class={{ 'visually-hidden': found }}>Find an NHS dentist</h1>
-  {#if !found}
+<Cover large={!place}>
+  <h1 class={{ 'visually-hidden': place }}>Find an NHS dentist</h1>
+  {#if !place}
     <p class="intro">
       Enter a postcode to see nearby NHS dental practices and their published patient counts. This
       can't tell you who's accepting new NHS patients.
@@ -75,13 +78,15 @@
   {/if}
   <PostcodeForm bind:value={typed} {problem} />
   <p role="status">{place && !found && !problem ? 'Finding nearby practices...' : ''}</p>
-  {#if !found}<div class="brush"><Toothbrush /></div>{/if}
+  {#if !place}<div class="brush"><Toothbrush /></div>{/if}
 </Cover>
 
 {#if found}
   {#key place}
     <Results {found} {place} {...data} bind:sort={view.sort} bind:bands={view.bands} />
   {/key}
+{:else if place && !problem}
+  <div class="waiting"></div>
 {/if}
 
 <style>
@@ -100,6 +105,11 @@
 
   [role='status']:empty {
     display: none;
+  }
+
+  /* Keeps the footer out of sight until there's something to put above it */
+  .waiting {
+    min-height: 100svh;
   }
 
   .brush {
