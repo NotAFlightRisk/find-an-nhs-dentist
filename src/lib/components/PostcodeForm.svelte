@@ -1,6 +1,7 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { parsePostcode } from '../postcode.ts';
+  import { loadPractices } from '../search.ts';
 
   let { value = $bindable(''), problem = '' }: { value?: string; problem?: string } = $props();
   let invalid = $state(false);
@@ -9,6 +10,10 @@
   const error = $derived(
     invalid ? 'Enter a postcode or its first half, such as LS6 3AB or LS6.' : problem
   );
+
+  $effect(() => {
+    if (problem) input.focus();
+  });
 
   function submit(event: SubmitEvent) {
     event.preventDefault();
@@ -27,6 +32,7 @@
       type="text"
       bind:this={input}
       bind:value
+      onfocus={() => loadPractices().catch(() => {})}
       oninput={() => (invalid = false)}
       autocomplete="postal-code"
       autocapitalize="characters"

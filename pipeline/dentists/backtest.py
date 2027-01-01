@@ -9,6 +9,8 @@ from .ranking import MONTHS_BACK, rank
 NEAREST = 15
 SEARCHES = 800
 GREW = 0.03
+# The same as RISING in search.ts, so it scores the practices people get told to ring
+RISING = 0.05
 
 # Growth is scored by today's codes, from when the page would've gone up to six months later
 OUTCOMES = """
@@ -47,7 +49,7 @@ WITH open AS (
   ) AS nearest
   FROM starts CROSS JOIN open QUALIFY nearest <= $nearest
 ), best AS (
-  SELECT grew FROM near WHERE reason IS NULL
+  SELECT grew FROM near WHERE reason IS NULL AND change >= $rising
   QUALIFY row_number() OVER (PARTITION BY start ORDER BY change DESC, nearest) <= 3
 )
 SELECT (SELECT avg(grew::INT) FROM best),
@@ -77,7 +79,8 @@ def backtest(con: duckdb.DuckDBPyConnection) -> dict:
         con.execute(HOMES.format(released=released))
         rank(con, month.isoformat(), released.isoformat())
         top, nearest, searches = con.execute(
-            SCORE, {"grew": GREW, "nearest": NEAREST, "searches": SEARCHES}
+            SCORE,
+            {"grew": GREW, "rising": RISING, "nearest": NEAREST, "searches": SEARCHES},
         ).fetchone()
         results.append({"month": f"{month:%Y-%m}", "top": top, "nearest": nearest, "n": searches})
         month = add_months(month, 1)

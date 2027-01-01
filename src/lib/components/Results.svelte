@@ -1,6 +1,7 @@
 <script lang="ts">
   import { day, month as monthName } from '../format.ts';
   import { arrange, BAND, type Found, type Group, type Sort } from '../search.ts';
+  import Help from './Help.svelte';
   import Result from './Result.svelte';
   import Stale from './Stale.svelte';
 
@@ -36,7 +37,7 @@
     unranked: 'Not ranked',
     distance: 'Nearest first',
     under2s: 'Most under-2s seen',
-    unknown: 'No under-2 figure'
+    unknown: 'No under-2 figure of their own'
   };
 
   const shown = $derived(
@@ -64,6 +65,7 @@
         Counts published for {monthName(dates.month)}. The order uses changes in adult patient
         counts. It doesn't show who's accepting new NHS patients.
       {/if}
+      Distances are in a straight line, so your journey may be longer.
       <a href="/about#order">How this works</a>
     </p>
     <Stale month={dates.month} />
@@ -96,6 +98,7 @@
   {#if bands * BAND < found.length}
     <button class="button quiet" onclick={() => bands++}>Show the next {BAND}</button>
   {/if}
+  <Help />
 </section>
 
 <style>

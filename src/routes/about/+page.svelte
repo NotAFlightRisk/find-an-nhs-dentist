@@ -60,6 +60,14 @@
       aren't included.
     </p>
     <p>
+      Up to three practices go under "Ring these first", and only if their count rose by 5% or more.
+      If none of the 15 did, that heading isn't there.
+    </p>
+    <p>
+      Distances are in a straight line, and that's how we pick the nearest 15 too. So a search on
+      the Isle of Wight can include practices across the water on the mainland.
+    </p>
+    <p>
       The count is every adult on the practice's own contracts. We check that against everything
       NHSBSA lists at its postcode, and if the postcode comes out lower, we don't rank the practice.
     </p>
@@ -92,15 +100,15 @@
     <h2>What the backtest found</h2>
     <p>
       We ran {number(data.searches)} searches on old figures, spread over every month from
-      {month(data.first)} to {month(data.last)}. Of the top three practices in each search, {data.top}%
-      had an adult count that grew by 3% or more in the six months after those figures came out. Of
-      the three nearest, {data.nearest}% did.
+      {month(data.first)} to {month(data.last)}. For each one, we picked up to three practices whose
+      adult count was up by 5% or more. Of those, {data.top}% had a count that grew by 3% or more in
+      the six months after those figures came out. Of the three nearest, {data.nearest}% did.
     </p>
     <p>This tests later patient count growth, not whether a practice accepted callers.</p>
     {#if !data.ringFirst}
       <p>
-        The top three aren't beating the nearest three by enough at the moment, so we've taken the
-        "Ring these first" heading off.
+        Those aren't beating the nearest three by enough at the moment, so we've taken the "Ring
+        these first" heading off.
       </p>
     {/if}
   </section>
