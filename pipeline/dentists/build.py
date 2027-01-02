@@ -17,10 +17,13 @@ from .tables import load, override
 CSV_FILE = STATIC / "nhs-dentists.csv"
 MONTHS_IN_FEED = 12
 WINNING_BY = 10
+REAL_TARGET = 100
 
 FIGURES = """
 WITH mine AS (
-  SELECT unit, activity.*, contract IN (SELECT contract FROM contracts WHERE listed) AS listed
+  SELECT unit, activity.*, contract IN (SELECT contract FROM contracts WHERE listed) AS listed,
+    max(target) FILTER (month = getvariable('now')) OVER (PARTITION BY contract) >= $real
+      AS targeted
   FROM activity JOIN placed USING (contract) JOIN units USING (code)
 ), totals AS (
   SELECT unit,
@@ -29,6 +32,8 @@ WITH mine AS (
     sum(children) FILTER (month = getvariable('now')) AS children,
     sum(delivered) FILTER (listed AND month >= getvariable('april')) AS delivered,
     sum(target) FILTER (month = getvariable('now')) AS target,
+    100 * sum(delivered) FILTER (targeted AND month >= getvariable('april'))
+      / sum(target) FILTER (targeted AND month = getvariable('now')) AS work,
     max(month) FILTER (adults + children > 0) AS last_seen
   FROM mine GROUP BY unit
 ), yearly AS (
@@ -127,7 +132,7 @@ def work_out(con: duckdb.DuckDBPyConnection, now: date, released: str) -> tuple[
           UNION SELECT code FROM grouped
         ) LEFT JOIN grouped USING (code)
     """)
-    practices = rows(con, FIGURES)
+    practices = rows(con, FIGURES, {"real": REAL_TARGET})
     for row in practices:
         group = groups.get(row["code"], [])
         row["group"] = group
@@ -135,7 +140,9 @@ def work_out(con: duckdb.DuckDBPyConnection, now: date, released: str) -> tuple[
         row["town"] = names.title(row["line4"] or row["line3"] or "")
         if row["code"] in hidden:
             row["reason"] = "hidden"
-            row |= dict.fromkeys(("adults", "adults_then", "children", "under_2s", "target"))
+            row |= dict.fromkeys(
+                ("adults", "adults_then", "children", "under_2s", "target", "work")
+            )
             row["adults_by_month"] = row["children_by_month"] = []
         elif group:
             row["reason"], row["change"] = "shared", None
@@ -295,9 +302,7 @@ def build() -> None:
                 "childrenBy": [value and int(value) for value in r["children_by_month"]],
                 "lastSeen": r["last_seen"] and f"{r['last_seen']:%Y-%m}",
                 "under2s": under_2s(r),
-                "work": round(100 * r["delivered"] / r["target"])
-                if (r["target"] or 0) >= 100 and r["delivered"] is not None
-                else None,
+                "work": None if r["work"] is None else round(r["work"]),
                 "sharedWith": [code for code in r["group"] if code != r["code"]],
             }
             for r in practices

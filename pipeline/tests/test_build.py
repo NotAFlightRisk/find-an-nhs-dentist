@@ -58,3 +58,18 @@ def test_hiding_a_practice_hides_everybody_it_shares_a_count_with(world, monkeyp
     }
     left_out = "SELECT sum(adults) FROM ranked WHERE reason = 'hidden'"
     assert world.con.execute(left_out).fetchone()[0] == 900
+
+
+def test_work_done_leaves_out_contracts_without_a_real_target(world, monkeypatch):
+    for code in ("A", "B"):
+        world.practice(code, code)
+    world.contract("1", "A", 1000, "A")
+    world.contract("2", "A", 1000, "A")
+    overrides = {"shared": {"1": {"practices": ["B"]}}, "hide": {}}
+    monkeypatch.setattr(build, "override", overrides.__getitem__)
+    fill_in(world)
+    world.con.execute("UPDATE activity SET delivered = 50, target = if(contract = '1', 600, 0)")
+
+    practices, _ = build.work_out(world.con, date(2026, 9, 1), "2026-06-01")
+
+    assert {(r["work"], r["target"], r["delivered"]) for r in practices} == {(50, 600, 600)}
