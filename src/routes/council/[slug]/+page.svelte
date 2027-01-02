@@ -42,9 +42,12 @@
     <h2>{title}</h2>
     {#if items.length}
       <ol>
-        {#each items as { code, name, moved, change } (code)}
+        {#each items as { code, name, address, postcode, moved, change } (code)}
           <li>
-            <a href="/practice/{code}">{name}</a>
+            <div>
+              <a href="/practice/{code}">{name}</a>
+              <small>{address}, {postcode}</small>
+            </div>
             <span class="numbers">
               <strong>{number(Math.abs(moved))} adults</strong>
               {moved > 0 ? 'up' : 'down'}
@@ -80,9 +83,12 @@
           </tr>
         </thead>
         <tbody>
-          {#each rows as { code, name, adults, change, locations } (code)}
+          {#each rows as { code, name, address, postcode, adults, change, locations } (code)}
             <tr>
-              <th scope="row"><a href="/practice/{code}">{name}</a></th>
+              <th scope="row">
+                <a href="/practice/{code}">{name}</a>
+                <small>{address}, {postcode}</small>
+              </th>
               <td>{number(adults!)}</td>
               <td>
                 {#if locations > 1}
@@ -145,10 +151,11 @@
     padding-block: var(--space-3);
     border-top: 2px solid var(--rule);
 
-    a {
+    div {
       flex: 1;
-      margin-block: calc(var(--space-3) * -1);
-      padding-block: var(--space-3);
+    }
+
+    a {
       font-weight: 700;
     }
 
@@ -181,10 +188,17 @@
     }
   }
 
+  li a,
   tbody a {
     display: block;
-    margin-block: calc(var(--space-3) * -1);
-    padding-block: var(--space-3);
+    margin-top: calc(var(--space-3) * -1);
+    padding-top: var(--space-3);
+  }
+
+  small {
+    display: block;
+    font-size: var(--step--1);
+    color: var(--text-muted);
   }
 
   thead th {

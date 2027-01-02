@@ -12,9 +12,10 @@ export function load({ params }) {
   const rows = council.practices
     .map((code) => practices[code])
     .filter(({ reason }) => reason !== 'hidden')
-    .map(({ code, name, adults, adultsThen, change, sharedWith }) => {
+    .map(({ code, name, address, postcode, adults, adultsThen, change, sharedWith }) => {
       const moved = change === null ? 0 : adults! - adultsThen!;
-      return { code, name, adults, change, moved, locations: sharedWith.length + 1 };
+      const locations = sharedWith.length + 1;
+      return { code, name, address, postcode, adults, change, moved, locations };
     })
     .sort((one, other) => one.name.localeCompare(other.name, 'en-GB', { numeric: true }));
   const biggest = rows.toSorted((one, other) => other.moved - one.moved);
