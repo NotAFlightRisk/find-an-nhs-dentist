@@ -57,7 +57,9 @@
     role="presentation"
     onpointermove={point}
     onpointerdown={point}
-    onpointerleave={() => (pointed = null)}
+    onpointerleave={({ pointerType }) => {
+      if (pointerType === 'mouse') pointed = null;
+    }}
   >
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">
       <path class="grid" d="M0 0H100M0 50H100" />
@@ -67,8 +69,8 @@
     <span class="dot" style="left: {x(marked.index)}%; top: {y(marked.value)}%"></span>
     {#if pointed}
       <span
-        class={['readout numbers', { left: pointed.index > values.length / 2 }]}
-        style="left: {x(pointed.index)}%"
+        class="readout numbers"
+        style="left: {x(pointed.index)}%; translate: -{x(pointed.index)}%"
       >
         <b>{number(pointed.value)}</b>
         {month(addMonths(since, pointed.index))}
@@ -145,16 +147,9 @@
   .readout {
     position: absolute;
     bottom: calc(100% + 0.25rem);
-    margin-left: -0.5rem;
-    padding: 0 var(--space-2);
     background: var(--surface);
     white-space: nowrap;
     pointer-events: none;
-
-    &.left {
-      margin-left: 0.5rem;
-      translate: -100%;
-    }
 
     b {
       color: var(--text);
