@@ -44,7 +44,8 @@
       <ol>
         {#each items as { code, name, address, town, postcode, moved, change } (code)}
           <li>
-            <a href="/practice/{code}">{name}</a><br /><small>{[address, town, postcode].filter(Boolean).join(', ')}</small>
+            <a href="/practice/{code}">{name}</a><br />
+          <small>{address}, {town} {postcode}</small>
             <span class="numbers">
               <strong>{number(Math.abs(moved))} adults</strong>
               {moved > 0 ? 'up' : 'down'}
@@ -82,7 +83,8 @@
         <tbody>
           {#each rows as { code, name, address, town, postcode, adults, change, locations } (code)}
             <tr>
-              <th scope="row"><a href="/practice/{code}">{name}</a><br /><small>{[address, town, postcode].filter(Boolean).join(', ')}</small></th>
+              <th scope="row"><a href="/practice/{code}">{name}</a><br />
+          <small>{address}, {town} {postcode}</small></th>
               <td>{number(adults!)}</td>
               <td>
                 {#if locations > 1}
