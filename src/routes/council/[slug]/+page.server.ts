@@ -14,7 +14,17 @@ export function load({ params }) {
 		.filter(({ reason }) => reason !== 'hidden')
 		.map(({ code, name, address, town, postcode, adults, adultsThen, change, sharedWith }) => {
 			const moved = change === null ? 0 : adults! - adultsThen!;
-			return { code, name, address, town, postcode, adults, change, moved, locations: sharedWith.length + 1 };
+			return {
+        code,
+        name,
+        address,
+        town,
+        postcode,
+        adults,
+        change,
+        moved,
+        locations: sharedWith.length + 1
+      };
 		})
 		.sort((one, other) => one.name.localeCompare(other.name, 'en-GB', { numeric: true }));
 	const biggest = rows.toSorted((one, other) => other.moved - one.moved);
