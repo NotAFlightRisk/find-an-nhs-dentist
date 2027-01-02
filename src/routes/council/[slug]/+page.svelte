@@ -42,9 +42,9 @@
     <h2>{title}</h2>
     {#if items.length}
       <ol>
-        {#each items as { code, name, moved, change } (code)}
+        {#each items as { code, name, address, town, postcode, moved, change } (code)}
           <li>
-            <a href="/practice/{code}">{name}</a>
+            <a href="/practice/{code}">{name}</a><br /><small>{[address, town, postcode].filter(Boolean).join(', ')}</small>
             <span class="numbers">
               <strong>{number(Math.abs(moved))} adults</strong>
               {moved > 0 ? 'up' : 'down'}
@@ -80,9 +80,9 @@
           </tr>
         </thead>
         <tbody>
-          {#each rows as { code, name, adults, change, locations } (code)}
+          {#each rows as { code, name, address, town, postcode, adults, change, locations } (code)}
             <tr>
-              <th scope="row"><a href="/practice/{code}">{name}</a></th>
+              <th scope="row"><a href="/practice/{code}">{name}</a><br /><small>{[address, town, postcode].filter(Boolean).join(', ')}</small></th>
               <td>{number(adults!)}</td>
               <td>
                 {#if locations > 1}
